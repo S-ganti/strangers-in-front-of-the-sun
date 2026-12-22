@@ -1,0 +1,5 @@
+// node test/at.mjs <world> "x,z,yaw,pitch[,lift];..."   stand anywhere and look
+import { start } from './serve.mjs'
+const w = process.argv[2], L = process.argv[3].split(';').map(a => a.split(',').map(Number)), s = await start({ w: +(process.env.W ?? 1600), h: +(process.env.H ?? 900) }), { page } = s; await page.goto(s.base + `?idle=off&scale=1&world=${w}`); await page.waitForFunction(() => window.__s?.S.w && !__s.S.busy, null, { timeout: 60000 }); await page.addStyleTag({ content: '#chapter,nav,#dot{display:none!important}' })
+for (const [k, [x, z, yaw, pitch, lift = 0]] of L.entries()) { await page.evaluate(([x, z, yaw, pitch, lift]) => { __s.S.mode = 'walk'; document.body.classList.remove('title'); __s.S.giant = 1; __s.S.bear = undefined; __s.S.told = new Set([0, 1, 2]); __s.place(x, z, yaw, pitch); __s.E().boost = 0; __s.S.veil = __s.S.veilTo = 0; if (lift) { __s.S.mode = 'look'; __s.eye.y += lift } }, [x, z, yaw, pitch, lift]); await page.waitForTimeout(1300); await s.shot(`a${w}-${k}`) }
+console.log(w, s.errors.join('\n').slice(0, 900) || 'no errors'); await s.stop()

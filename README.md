@@ -1,63 +1,79 @@
 # Strangers in Front of the Sun
 
-A photography exhibition by Sriharsh Ganti. Twelve photographs, told as one day. The thirteenth is of you.
+A photography exhibition by Sriharsh Ganti. The sun fell into the sea on a Tuesday. Thirty-four photographs tell what happened next.
 
 **Visit: https://s-ganti.github.io/strangers-in-front-of-the-sun/**
 
 ![The title: the words change colour where they stand in front of the sun](docs/card.jpg)
 
-In nearly every one of these pictures somebody is standing between the camera and a light. You never see a face, only the shape a person makes. The building is made from that. Each hall ends in a sun, and you leave by walking into it.
+In nearly every one of these pictures somebody is standing between the camera and a light. You never see a face, only the shape a person makes. Put in the right order, they turn out to be about the same thing: strangers looking after a light that is not theirs.
 
-| Hall | Photographs | What it takes from them |
+| World | What stands there | What happens |
 |---|---|---|
-| Morning | 480, 508, 425 | Still water, teal walls, one sun. You walk on the reflection. |
-| Noon | 659, 914, 891, 234 | White plaster, black sky, hard shadows. Your own shadow falls across the walls. |
-| After dark | 74, 809, 172, 848 | Burning arches, a blue sun, light trails, a turning tunnel. |
-| White | 165, 13 | No walls. The last stranger turns out to be a street lamp. |
+| The sea | The ribs of a drowned ship, ninety metres high | The sun goes under. Two swimmers pick it up. |
+| The tower | Scaffolding with no visible top or bottom | They build a way to put it back. It slips. |
+| The forest | Trees a hundred metres tall, over still water | It breaks. |
+| The city | A canyon of lit windows in the rain | Everybody keeps a piece, and nobody has the sun. |
+| The lamp | A white bridge, and a street lamp as tall as a cathedral | They bring it back. One piece is missing. |
 
-Every photograph opens at full resolution, in its own colours. Then you can step inside it. The world begins as the photograph, opens past its frame, and closes back into it: bring two bathers together with the tide, stand a man in front of the sun until it goes black, run along a railing and hear it, touch a street lamp and see what it was made of.
+The photographs are part of what is built. They hang from the wreck like sails, swing from cranes, grow between roots, and are the lit windows of the city. Press on one and pull, and it runs like wet paint along its own edges, breaks into grains, and settles as the next. Something very large follows you the whole way.
 
-The last print is blank until you reach it. It develops from your visit: the line of light is the path you walked, the sun is the one you stayed with longest, and you can choose another.
+At the end you get a print of your own, made from your visit: the line of light is the way you came, and the sun is the one you stayed with longest.
+
+The sentences are fiction. They are all in [`src/story.js`](src/story.js).
 
 ## Visiting
 
 | | |
 |---|---|
-| Walk | `W A S D` or arrow keys, `Shift` to hurry. On a phone, tap the floor. |
+| Walk | `W A S D` or arrow keys, `Shift` to hurry. On a phone, tap the ground. |
 | Look | Mouse, or drag |
-| Open a photograph | Click it, or `Enter` when you are facing it |
-| Look closer | Wheel, pinch or double-click |
-| Back | `Esc` |
-| All twelve | `I` |
+| Fly to a photograph | Click it, or `Enter` when you are facing it |
+| Turn it into the next | Press and pull, or `Enter` |
+| Look closer | Wheel, pinch, or the button. This loads the full-resolution file. |
+| Walk on | `Esc` |
+| All photographs | `I` |
 | Sound | `M` |
 | Let it play | `F` |
 
-**For a gallery screen:** open the link with `?film` on the end and press `F11`. It walks itself, opens every photograph and world, and starts again. Move the mouse firmly and the visitor has control. After 150 seconds with nobody there it goes back to playing (`?idle=off` prevents that).
+**For a gallery screen:** open the link with `?film` on the end and press `F11`. It walks itself, turns every photograph, and starts again. Move the mouse firmly and the visitor has control. Left alone, it goes back to playing (`?idle=off` prevents that).
 
-## How the light works
+## How it is made
 
-The light is computed once, offline, and then only looked up. [`bake/bake.cpp`](bake/bake.cpp) is a small multithreaded C++ path tracer. It follows light through up to eight bounces from every sun, lamp and photograph, so a print really does tint the wall beside it. The result is denoised and stored as half a megabyte or less per hall. The page adds what has to be live: the sharp noon sun and your shadow, the mirrored floors, and the glow of the air around each lamp.
+| | |
+|---|---|
+| Global illumination | [`bake/probes.cpp`](bake/probes.cpp), a multithreaded C++ path tracer, measures the light arriving from every direction at 122,880 points in each world. The page only looks it up. |
+| Displacement mapping | The sea is moved by four real wave trains. Each photograph has relief: what is dark in it stands forward. |
+| Fractal trees | Grown by recursion in [`src/geo.js`](src/geo.js) |
+| Alpha masking | Leaves, railings, passers-by, and the torn edges of the photographs |
+| Procedural textures | Concrete, steel, bark, moss, wet stone and every window are computed, not painted |
+| Soft shadows | The further away the thing in front of the light, the softer its edge |
+| Ambient occlusion | Measured on screen, in the same pass as the light shafts |
+| Planar reflection | A second camera under the water draws the sea, the pools and the wet street |
+| Flow maps | Water runs round what stands in it. Each photograph is its own flow map. |
+| Particles | Sparks, dust, leaves, rain, birds, traffic, and 39,648 grains of photograph |
+| Volumetric light and bloom | Shafts marched through the shadow map; five levels of glow |
 
-Measured on 22 December 2026 with `node test/speed.mjs` (headless Edge, Intel Iris Xe integrated graphics): 60 FPS at a native 1920 × 1080 in all four halls and in the eight worlds sampled. If a device cannot keep up, the page lowers its resolution until it can.
+The photographs are left out of all this. When you stand in front of one it is drawn at the resolution of your screen in its own colours, with no grading, glow or grain.
+
+Measured on 22 December 2026 with `node test/speed.mjs` (headless Edge, Intel Iris Xe integrated graphics, 1920 × 1080 screen): 55 to 60 FPS in all five worlds. On that laptop the scenery is drawn at 60 to 78% of the screen's resolution and sharpened to hold that speed. A stronger graphics card gets the full resolution and finer edges.
 
 ## Building it
 
 ```
 npm install
-node build.mjs             # src/ -> docs/app.js
-node test/visit.mjs        # one visitor, start to finish, real input (add "mobile" for a phone)
-node test/worlds.mjs       # every world, played to its end
-node test/speed.mjs        # frame pacing
+node build.mjs               # src/ -> docs/app.js
+node bake/bake.mjs 512       # relight, after changing src/places.js (add a number 0-4 for one world)
+node test/visit.mjs          # one visitor, start to finish, real input (add "phone")
+node test/film.mjs           # the whole thing hands-free, in real time
+node test/speed.mjs          # frame pacing
 ```
 
-To change the building, edit [`src/plan.js`](src/plan.js) and relight it with `node bake/bake.mjs 900`. That needs [Zig](https://ziglang.org) as the C++ compiler (set `ZIG`) and [Open Image Denoise](https://github.com/RenderKit/oidn/releases) (set `OIDN` to `oidnDenoise`). It takes about half a minute. The sentences beside the photographs are the `text` values in the same file.
+Relighting needs [Zig](https://ziglang.org) as the C++ compiler (set `ZIG`). The tests drive Microsoft Edge. `prep/photos.py` makes the web copies from a folder of originals.
 
 ## Made with
 
 - [three.js](https://github.com/mrdoob/three.js) (MIT), rendering
-- [Intel Open Image Denoise](https://github.com/RenderKit/oidn) (Apache-2.0), used on the baked light, not shipped
 - [League Gothic](https://github.com/theleagueof/league-gothic) and [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) (SIL OFL 1.1)
-
-The halls owe something to Olafur Eliasson's *The Weather Project* and James Turrell's light rooms.
 
 Code is MIT. The photographs are © Sriharsh Ganti, all rights reserved. See [LICENSE](LICENSE).

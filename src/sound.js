@@ -1,6 +1,6 @@
 // Every sound is made here, while you listen. Nothing is sampled.
 let ac, out, wet, bed, chord = [], muted = false
-const HALL = [{ f: 420, q: .5, g: .10, sw: .11, n: [98, 146.8, 220] }, { f: 2600, q: .3, g: .012, sw: .05, n: [196, 293.7] }, { f: 160, q: .8, g: .10, sw: .07, n: [55, 82.4, 123.5, 185] }, { f: 5200, q: .2, g: .010, sw: .03, n: [261.6, 392, 587.3] }]
+const HALL = [{ f: 420, q: .5, g: .13, sw: .11, n: [55, 98, 146.8, 220] }, { f: 900, q: .4, g: .05, sw: .07, n: [65.4, 98, 164.8, 246.9] }, { f: 1500, q: .3, g: .045, sw: .16, n: [73.4, 110, 174.6, 261.6] }, { f: 210, q: .8, g: .11, sw: .07, n: [41.2, 82.4, 123.5, 185] }, { f: 3800, q: .2, g: .016, sw: .04, n: [130.8, 196, 293.7, 392] }]
 const env = (g, a, v, d) => { const t = ac.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d) }
 export const sound = {
   start() {
@@ -17,8 +17,10 @@ export const sound = {
   pluck(n) { const s = [0, 2, 4, 7, 9], f = 196 * 2 ** ((Math.floor(n / 5) * 12 + s[n % 5]) / 12); this.tone(f, .16, 1.8, 'triangle'); this.tone(f * 2.003, .05, .7) },
   thump(n) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .16); env(g, .003, .6, .5); o.connect(g).connect(out); o.start(); o.stop(t + .7); this.tone([220, 261.6, 329.6, 392][n % 4], .05, 1.4) },
   wings() { for (let k = 0; k < 14; k++) setTimeout(() => this.tone(900 + Math.random() * 1500, .012, .12, 'triangle'), k * 45 + Math.random() * 40) },
-  world(id, on) { if (on) { this.tone(110, .10, 3.5, 'sine', .5); this.tone(165, .06, 3.5, 'sine', .9) } else this.tone(220, .07, 2.6, 'sine', .05) },
+  // A photograph coming loose: a breath of the same noise that is the sea, swept up and let go, and a rising handful of notes.
+  flow() { if (!ac) return; const t = ac.currentTime, f = bed.f.frequency, h = HALL[this.at]; f.cancelScheduledValues(t); f.setTargetAtTime(h.f * 3.4 + 500, t, .7); f.setTargetAtTime(h.f, t + 2.4, .9); bed.g.gain.setTargetAtTime(h.g + .07, t, .6); bed.g.gain.setTargetAtTime(h.g, t + 2.4, .8); h.n.forEach((n, k) => setTimeout(() => this.tone(n * 4, .028, 2.4, 'sine', .25), 250 + k * 330)) },
+  settle() { this.tone(HALL[this.at].n[1] * 2, .06, 3, 'sine', .03); this.tone(HALL[this.at].n[2] * 2, .035, 3.4, 'sine', .08) },
+  give() { if (!ac) return; [65.4, 98, 130.8, 196, 261.6, 329.6, 392, 523.3].forEach((n, k) => setTimeout(() => this.tone(n, .07 / (1 + k * .15), 9, 'sine', 2.2), k * 420)); setTimeout(() => { this.tone(32.7, .5, 6, 'sine', .02); this.wings() }, 3600) },
   open() { this.tone(392, .035, 1.2); this.tone(587, .02, 1.4) },
-  touch(down) { if (!bed || !this.inWorld) return; bed.f.frequency.setTargetAtTime(HALL[this.at].f * (down ? 2.2 : 1), ac.currentTime, .6) },
   get muted() { return muted }, mute(m) { muted = m; if (ac) out.gain.setTargetAtTime(m ? 0 : .8, ac.currentTime, .15) }
 }
