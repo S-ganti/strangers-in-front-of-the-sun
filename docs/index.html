@@ -4,30 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Strangers in Front of the Sun</title>
-<meta name="description" content="The sun fell into the sea on a Tuesday. Thirty-four photographs tell what happened next. A walk-through photography exhibition by Sriharsh Ganti.">
+<meta name="description" content="At 7:42 on a warm evening, somebody dropped a ring off a bridge. Fourteen photographs carry it back. A walk-through photography exhibition by Sriharsh Ganti.">
 <meta property="og:title" content="Strangers in Front of the Sun">
-<meta property="og:description" content="The sun fell into the sea on a Tuesday. Thirty-four photographs tell what happened next.">
+<meta property="og:description" content="At 7:42 on a warm evening, somebody dropped a ring off a bridge. Fourteen photographs carry it back.">
 <meta property="og:image" content="https://s-ganti.github.io/strangers-in-front-of-the-sun/card.jpg">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1a1c">
+<meta name="theme-color" content="#2a0d18">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="title">
-<canvas id="c" aria-label="A walk through five vast worlds in which photographs tell a story"></canvas>
+<canvas id="c" aria-label="Seven rooms and one enormous ring, in which photographs tell a story"></canvas>
 <div id="veil"></div>
 <header id="intro">
-  <h1><span class="pale">Strangers in front of the sun</span><span class="ink" aria-hidden="true">Strangers in front of the sun</span></h1>
-  <div id="start"><p>The sun fell into the sea on a Tuesday.<br>These are the people who went to get it.</p><button id="enter" type="button">Walk in</button><button id="play" type="button" class="quiet">Let it play</button></div>
+  <h1>Strangers in front<br>of the sun</h1>
+  <div id="start"><p id="first"></p><div><button id="enter" type="button">Go after it</button><button id="play" type="button" class="quiet">Watch it play</button></div></div>
 </header>
-<nav aria-label="Exhibition"><button id="all" type="button" aria-expanded="false" aria-controls="index">All photographs</button><button id="film" type="button">Let it play</button><button id="mute" type="button" aria-pressed="true">Sound on</button></nav>
-<i id="dot" aria-hidden="true"></i>
-<p id="chapter" aria-live="polite"></p>
-<p id="hint" aria-live="polite"></p>
-<p id="say" aria-live="polite"></p>
-<section id="viewer" aria-label="Photograph"><img id="pic" alt="" draggable="false"><div class="under"><button id="near" type="button">Look closer</button><button id="out" type="button">Walk on</button></div></section>
-<section id="index" aria-label="All photographs"><p id="plain" hidden>This browser could not open the worlds, so here are the photographs. Choose one to see it full size.</p><div id="grid"></div></section>
-<section id="you" aria-label="Your photograph"><canvas id="yours"></canvas><div class="under"><p id="youline"></p><div id="suns" role="group" aria-label="Choose the sun behind you"></div><div><button id="save" type="button">Keep it</button><button id="again" type="button" class="quiet">Begin again</button><button id="youback" type="button" class="quiet">Back</button></div></div></section>
+<button id="clock" type="button" aria-expanded="false" aria-controls="index" aria-label="All photographs"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="arcs"></g></svg><b id="time">7:42</b></button>
+<nav aria-label="Exhibition"><button id="mute" type="button" aria-pressed="true">Sound on</button><button id="film" type="button">Watch it play</button></nav>
+<div id="tell"><p id="say" aria-live="polite"></p><p id="hint" aria-live="polite"><i></i><span></span></p><div class="under"><button id="on" type="button">Go on</button><button id="near" type="button" class="quiet">Look closer</button></div></div>
+<section id="close" aria-label="Photograph, full size"><img id="pic" alt="" draggable="false"><button id="shut" type="button">Back</button></section>
+<section id="index" aria-label="All photographs"><p id="plain" hidden>This browser could not open the rooms, so here are the photographs and their story. Choose one to see it full size.</p><div id="grid"></div></section>
 <noscript>The exhibition needs JavaScript.</noscript>
 <script type="module" src="app.js"></script>
 </body>

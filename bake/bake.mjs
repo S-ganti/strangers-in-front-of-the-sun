@@ -1,19 +1,19 @@
-// node bake/bake.mjs [rays] [world]   ->  docs/data/world{n}.bin
+// node bake/bake.mjs [rays] [room]   ->  docs/data/light{n}.bin : one RGBA8 per corner, colour x strength
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import zlib from 'node:zlib'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'
-import { makeWorld } from '../src/places.js'; import { WORLDS, PHOTOS, sizeOf } from '../src/story.js'; import { M, rng } from '../src/geo.js'
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), tmp = process.env.BAKE_TMP ?? path.join(os.tmpdir(), 'strangers-bake'); fs.mkdirSync(tmp, { recursive: true })
-const zig = process.env.ZIG ?? path.join(root, '../tmp/ziglib/ziglang/zig.exe'), src = path.join(root, 'bake/probes.cpp'), exe = path.join(tmp, 'probes.exe')
+import { makeRoom, ROOMS, lin } from '../src/rooms.js'; import { K } from '../src/kit.js'
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), tmp = process.env.BAKE_TMP ?? path.join(os.tmpdir(), 'strangers-bake'); fs.mkdirSync(tmp, { recursive: true }); fs.mkdirSync(path.join(root, 'docs/data'), { recursive: true })
+const zig = process.env.ZIG ?? path.join(root, '../tmp/ziglib/ziglang/zig.exe'), src = path.join(root, 'bake/light.cpp'), exe = path.join(tmp, 'light.exe')
 if (!fs.existsSync(exe) || fs.statSync(exe).mtimeMs < fs.statSync(src).mtimeMs) execFileSync(zig, ['c++', '-std=c++20', '-O3', '-ffast-math', '-w', '-march=native', src, '-o', exe], { stdio: 'inherit' })
-export const GRID = [40, 24, 128]; const rays = process.argv[2] ?? '512', only = process.argv[3], [X, Y, Z] = GRID
-for (let wi = 0; wi < WORLDS.length; wi++) {
-  if (only !== undefined && +only !== wi) continue; const w = makeWorld(wi), tri = [], mat = [], put = (a, b, c, col, em) => { tri.push(...a, b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]); mat.push(...col, ...em) }, quad = (a, b, c, d, col, em = [0, 0, 0]) => { put(a, b, c, col, em); put(a, c, d, col, em) }
-  for (const k of w.geo.chunks.values()) for (let i = 0; i < k.i.length; i += 3) { const P = [0, 1, 2].map(j => k.p.slice(k.i[i + j] * 3, k.i[i + j] * 3 + 3)), v = k.i[i] * 4, id = Math.round(k.c[v + 3] / 32), c = [0, 1, 2].map(j => (k.c[v + j] / 255) ** 2); put(...P, id === M.glow ? [0, 0, 0] : c, id === M.glow ? c.map(q => q * 9) : id === M.windows ? [.11, .062, .024] : [0, 0, 0]) }
-  const r = rng(77); for (const [x, y, z, s] of w.leaves ?? []) if (r() < .55) { const a = r() * 6.28, b = r() * 6.28, u = [Math.cos(a), .3, Math.sin(a)].map(q => q * s * .42), v = [Math.sin(b) * .5, 1, Math.cos(b) * .5].map(q => q * s * .42), at = (i, j) => [x + u[0] * i + v[0] * j, y + u[1] * i + v[1] * j, z + u[2] * i + v[2] * j]; quad(at(-1, -1), at(1, -1), at(1, 1), at(-1, 1), [.16, .18, .04]) }
-  if (w.water && w.water !== 'street') quad([-900, 0, 300], [900, 0, 300], [900, 0, -1500], [-900, 0, -1500], [.02, .03, .03])
-  w.places.forEach((p, j) => { const id = WORLDS[wi].places[j][0][0], [a, b] = sizeOf(id, p.area).map(v => v / 2), at = (x, y) => [p.x + p.r[0] * x + p.n[0] * .1, p.y + y, p.z + p.r[2] * x + p.n[2] * .1]; quad(at(-a, -b), at(a, -b), at(a, b), at(-a, b), [0, 0, 0], PHOTOS[id].mean.map(v => v * 1.2)) })
-  const [x0, x1, y0, y1, z0, z1] = w.probe, s = w.sky, head = Buffer.alloc(16 + 96); [tri.length / 9, X, Y, Z].forEach((v, i) => head.writeInt32LE(v, i * 4)); [x0, y0, z0, x1, y1, z1, ...s.top, ...s.hor, ...s.glow, ...s.low, ...w.light.dir, ...w.light.col].forEach((v, i) => head.writeFloatLE(v, 16 + i * 4))
-  const a = path.join(tmp, `w${wi}.bin`), b = path.join(tmp, `p${wi}.bin`); fs.writeFileSync(a, Buffer.concat([head, Buffer.from(new Float32Array(tri).buffer), Buffer.from(new Float32Array(mat).buffer)])); process.stdout.write(w.name + ': ' + execFileSync(exe, [a, b, rays]))
-  const o = fs.readFileSync(b), f = new Float32Array(o.buffer.slice(o.byteOffset, o.byteOffset + o.length)), n = X * Y * Z, C = new Uint32Array(n), D = new Uint8Array(n * 4)
-  for (let i = 0; i < n; i++) { const c = [0, 1, 2].map(k => Math.max(0, f[i * 3 + k])), m = Math.max(...c, 1e-6); let e = Math.max(-16, Math.floor(Math.log2(m))) + 16, d = 2 ** (e - 24); if (Math.round(m / d) >= 512) { e++; d *= 2 } C[i] = (Math.round(c[0] / d) | Math.round(c[1] / d) << 9 | Math.round(c[2] / d) << 18 | e << 27) >>> 0; for (let k = 0; k < 3; k++) D[i * 4 + k] = Math.max(0, Math.min(255, Math.round((f[(n + i) * 3 + k] / 2 * .5 + .5) * 255))); D[i * 4 + 3] = 255 }
-  const gz = zlib.gzipSync(Buffer.concat([Buffer.from(C.buffer), Buffer.from(D.buffer)]), { level: 9 }); fs.writeFileSync(path.join(root, `docs/data/world${wi}.bin`), gz); console.log(`  ${(gz.length / 1e6).toFixed(2)} MB`)
+const rays = process.argv[2] ?? '512', only = process.argv[3]
+for (let i = 0; i < ROOMS; i++) {
+  if (only !== undefined && !only.split(',').includes(String(i))) continue; const w = makeRoom(i), kits = [w.kit, ...w.moving.map(m => m.kit)], tri = [], mat = [], P = [], N = [], s = w.light
+  for (const [n, k] of kits.entries()) { const at = n ? w.moving[n - 1].at : [0, 0, 0]
+    for (let v = 0; v < k.p.length; v += 3) { P.push(k.p[v] + at[0], k.p[v + 1] + at[1], k.p[v + 2] + at[2]); N.push(k.n[v], k.n[v + 1], k.n[v + 2]) }
+    for (const ix of k.cells.values()) for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [0, 1, 2].map(j => [0, 1, 2].map(q => k.p[ix[t + j] * 3 + q] + at[q])), al = k.c[ix[t] * 4] / 255, kind = Math.round(k.c[ix[t] * 4 + 1] / 32); tri.push(...a, b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]); const g = kind === K.glow; mat.push(...(g ? [0, 0, 0] : w.stone.map(q => q * al)), ...(g ? w.glow.map(q => q * al * w.glowK) : [0, 0, 0])) } }
+  const head = Buffer.alloc(8 + 72); head.writeInt32LE(tri.length / 9, 0); head.writeInt32LE(P.length / 3, 4);[...s.top, ...s.hor, ...s.halo, ...s.low, ...s.dir, ...s.sun].forEach((v, k) => head.writeFloatLE(v, 8 + k * 4))
+  const a = path.join(tmp, `r${i}.bin`), b = path.join(tmp, `o${i}.bin`); fs.writeFileSync(a, Buffer.concat([head, ...[tri, mat, P, N].map(q => Buffer.from(new Float32Array(q).buffer))])); process.stdout.write(`${i}: ` + execFileSync(exe, [a, b, rays]))
+  const o = fs.readFileSync(b), f = new Float32Array(o.buffer.slice(o.byteOffset, o.byteOffset + o.length)), D = new Uint8Array(f.length / 3 * 4), q = v => Math.max(0, Math.min(255, Math.round(v * 255)))
+  for (let k = 0; k < f.length / 3; k++) { const c = [0, 1, 2].map(j => Math.max(0, f[k * 3 + j])), m = Math.max(...c, 1e-5); for (let j = 0; j < 3; j++) D[k * 4 + j] = q(Math.sqrt(c[j] / m)); D[k * 4 + 3] = q(Math.sqrt(m / 6)) }
+  const pl = Buffer.alloc(D.length), n4 = D.length / 4; for (let k = 0; k < n4; k++) for (let j = 0; j < 4; j++) pl[j * n4 + k] = D[k * 4 + j]
+  const gz = zlib.gzipSync(pl, { level: 9 }); fs.writeFileSync(path.join(root, `docs/data/light${i}.bin`), gz); console.log(`   ${(gz.length / 1e6).toFixed(2)} MB`)
 }

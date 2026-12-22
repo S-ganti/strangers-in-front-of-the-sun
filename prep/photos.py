@@ -2,7 +2,7 @@
 import sys, os, json
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
-IDS = [120,431,508,480,482,332,398,253,254,914,408,393,198,418,526,251,245,534,535,518,790,74,244,809,621,228,848,241,234,610,165,875,781,703]
+IDS = [120,610,664,480,198,781,534,853,848,809,705,703,875,914]
 src = sys.argv[1]; out = {}
 for d in ('full', 'photo', 'thumb'): os.makedirs('docs/' + d, exist_ok=True)
 for i in IDS:

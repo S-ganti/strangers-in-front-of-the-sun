@@ -1,53 +1,34 @@
-// The story. Five worlds; in each, three places where photographs live; at each place, one photograph becomes the next.
-// Every sentence is said by the photograph beside it. Change the words here and nowhere else.
-import P from './photos.json' with { type: 'json' }
-
-export const WORLDS = [
-  { name: 'The sea', open: 'The sun fell into the sea on a Tuesday.', places: [
-    [[120, 'The sun fell into the sea on a Tuesday. One small boat saw it go under.'],
-      [431, 'For a while it lay on the bottom with its eyes open.'],
-      [508, 'Then the water above it began to boil.']],
-    [[480, 'Two people were already swimming. They did not ask whose it was.'],
-      [482, 'One of them put both arms around it and stood up.']],
-    [[332, 'They laid it in the bottom of a boat. Somebody got in beside it, so it would not be alone.'],
-      [398, 'It was heavier than it looked. They came back with a bigger boat.']]] },
-  { name: 'The tower', open: 'It belonged at the top of the sky, so they carried it there.', places: [
-    [[253, 'They walked it through the town at noon. One of them had it inside a coat.'],
-      [254, 'When that one got tired, somebody else took it by hand.'],
-      [914, 'It was so bright that only the edges of people were left.']],
-    [[408, 'Nobody knew how high the sky was. They started building anyway.'],
-      [393, 'Everyone who could climb, climbed.']],
-    [[198, 'The last of them stood on one foot and reached.'],
-      [418, 'That was when it slipped.']]] },
-  { name: 'The forest', open: 'It came down through the trees.', places: [
-    [[526, 'It came down through the trees, faster than its own light.'],
-      [251, 'Every branch that tried to hold it leaned after it as it went.'],
-      [245, 'On the ground, it broke.']],
-    [[534, 'Somebody was asleep where it landed. Some of it went into their hair.'],
-      [535, 'They woke up somewhere higher.']],
-    [[518, 'The only witness was made of bronze. They asked it where the rest had gone, and it pointed.'],
-      [790, 'The birds had already found the small pieces.']]] },
-  { name: 'The city', open: 'By evening everyone had heard.', places: [
-    [[74, 'By evening everyone had heard, and they came in through the arches to look for what was left.'],
-      [244, 'Someone had a piece the size of a room, and would not open the door.']],
-    [[809, 'Someone else hung theirs from a ceiling. People stood in front of it until morning did not come.'],
-      [621, 'Somebody put theirs to their lips. It still tasted of salt.'],
-      [228, 'The rest went into cars, and was driven round and round until it was only lines.']],
-    [[848, 'The trains took some of it underground.'],
-      [241, 'By midnight every street had a little, and nobody had the sun.']]] },
-  { name: 'The lamp', open: 'Then someone started running.', places: [
-    [[234, 'Then someone started running, back across the bridge, with a piece inside their jacket.'],
-      [610, 'Two people were already there, looking down at the place where it had gone in.']],
-    [[165, 'At the end of the bridge something stood with both arms up, waiting to be handed it.'],
-      [875, 'It was a street lamp. It had been standing like that the whole time.']],
-    [[781, 'The birds brought theirs back first.'],
-      [703, 'Then everybody did. You can still see them, if you stand in the right place: strangers, in front of the sun.']]] }
+// One small ring, one evening, and everyone who had it for a minute. Every sentence in the exhibition is here: change any of them.
+import SIZE from './photos.json' with { type: 'json' }
+export const PHOTOS = SIZE
+// say: what is told on arrival. hint: how to help. after: what is told once you have.
+export const STORY = [
+  { name: 'The evening', beats: [
+    { say: 'At 7:42 on a warm evening, somebody dropped a ring off a bridge.' },
+    { photo: 120, say: 'The sun was about to go down. It saw the whole thing, and decided to wait.' }] },
+  { name: 'The bridge', beats: [
+    { say: 'It was a very small ring. It did not feel small.' },
+    { photo: 610, say: 'They had carried it in their coat for nine days, waiting for the right moment. Then the box opened upside down.' },
+    { photo: 664, act: 'tide', say: 'It bounced once on the railing and went under the bridge, where nobody could reach.', hint: 'Drag up to raise the river', after: 'So the river came up and lifted it out. From down there, it was as big as the bridge.' }] },
+  { name: 'The sea', beats: [
+    { photo: 480, say: 'The river gave it to the sea. The sea gave it to two swimmers. “Yours?” “No. Yours?”' },
+    { photo: 198, act: 'throw', say: 'Someone on the beach had a hand in the air. They were only dancing.', hint: 'Pull the ring back, then let go', after: 'They caught it anyway.' }] },
+  { name: 'The orchard', beats: [
+    { photo: 781, say: 'Then a crow took it. It wanted the ring more than anyone had wanted anything, for about a mile.' },
+    { photo: 534, act: 'wind', say: 'It opened its beak to sing, and the ring fell into the leaves beside someone asleep.', hint: 'Brush the leaves away', after: 'They woke up holding it, late for the last train.' }] },
+  { name: 'The last train', beats: [
+    { photo: 853, act: 'turn', say: '“Did anyone lose this?” The whole carriage looked, and the whole carriage said no.', hint: 'Turn the rings until the train runs true', after: 'All but one. “There were two people on a bridge. They were looking at the water.”' },
+    { photo: 848, say: 'So the ring changed hands, and changed trains, and started back.' }] },
+  { name: 'The dance', beats: [
+    { photo: 809, act: 'light', say: 'The short way to the bridge went through a dance. Halfway across, it slipped out of a pocket.', hint: 'Move the light until you find the ring', after: 'Three hundred people stood still, so that nobody would step on it.' },
+    { photo: 705, say: 'A person nobody knew picked it up, held it to the light, and ran.' }] },
+  { name: 'The bridge, still', beats: [
+    { photo: 703, say: 'They ran straight at the sun, which had not moved. It was still 7:42.' },
+    { photo: 875, say: 'The lamp was on. The railing was there. So were the two of them, still looking down.' },
+    { act: 'give', say: '“Excuse me. Is this yours?”', hint: 'Press and hold to give it back', after: 'It was a very small ring, after all.' }] },
+  { name: '7:43', beats: [
+    { photo: 914, say: '“Yes,” said the other one, before the question.' },
+    { say: 'Then the sun went down.', end: true }] }
 ]
-export const MISSING = 'One piece is missing. You have been carrying it since the sea.'
-export const GIVEN = 'The giant that followed you was only your shadow. You were the one with the light.'
-export const PHOTOS = P
-export const LINE = Object.fromEntries(WORLDS.flatMap(w => w.places.flat()))
-export const ORDER = WORLDS.flatMap((w, i) => w.places.flatMap((p, j) => p.map(([id, text], k) => ({ id, text, world: i, place: j, k }))))
-
-// Pictures in one place share an area, not a height, so nothing shrinks when a wide one becomes a tall one.
-export function sizeOf(id, area = 820) { const a = P[id].w / P[id].h; let w = Math.sqrt(area * a), h = w / a; const k = Math.min(1, 44 / w, 35 / h); return [w * k, h * k] }
+export const WORLD = [0, 1, 2, 3, 4, 5, 6, 0]   // the last chapter is the first place again, seen after
+export const HANG = STORY.map(r => r.beats.filter(b => b.photo).map(b => b.photo)), ORDER = HANG.flat()

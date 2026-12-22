@@ -1,75 +1,72 @@
 # Strangers in Front of the Sun
 
-A photography exhibition by Sriharsh Ganti. The sun fell into the sea on a Tuesday. Thirty-four photographs tell what happened next.
+A photography exhibition by Sriharsh Ganti. At 7:42 on a warm evening, somebody about to propose drops the ring off a bridge. Fourteen photographs carry it back.
 
 **Visit: https://s-ganti.github.io/strangers-in-front-of-the-sun/**
 
-![The title: the words change colour where they stand in front of the sun](docs/card.jpg)
+![The title, over a ring as tall as a cathedral standing in the sea](docs/card.jpg)
 
-In nearly every one of these pictures somebody is standing between the camera and a light. You never see a face, only the shape a person makes. Put in the right order, they turn out to be about the same thing: strangers looking after a light that is not theirs.
+The ring is small. It doesn't feel small to the person who lost it, so in every room it stands as large as it feels: a building in the sea, a line of arches, a tunnel. In the last room you hand it back, and it's the size of a ring again.
 
-| World | What stands there | What happens |
+| Room | The ring is | What you do |
 |---|---|---|
-| The sea | The ribs of a drowned ship, ninety metres high | The sun goes under. Two swimmers pick it up. |
-| The tower | Scaffolding with no visible top or bottom | They build a way to put it back. It slips. |
-| The forest | Trees a hundred metres tall, over still water | It breaks. |
-| The city | A canyon of lit windows in the rain | Everybody keeps a piece, and nobody has the sun. |
-| The lamp | A white bridge, and a street lamp as tall as a cathedral | They bring it back. One piece is missing. |
+| The evening | A building standing in the sea | Set off after it |
+| The bridge | Half rings, nested, over a dry river | Raise the river until its reflection closes them |
+| The sea | Three rings turning inside each other | Throw the ring to a dancer's hand |
+| The orchard | A wreath of branches | Be the wind that clears the leaves |
+| The last train | A tunnel of hoops | Turn a photograph's four rings until they agree, then go through it |
+| The dance | A halo over a dark floor | Move the only light until you find it |
+| The bridge, still | Gold, with the sun as its stone | Press and hold, and give it back |
+| 7:43 | The first room again | Watch the sun go down |
 
-The photographs are part of what is built. They hang from the wreck like sails, swing from cranes, grow between roots, and are the lit windows of the city. Press on one and pull, and it runs like wet paint along its own edges, breaks into grains, and settles as the next. Something very large follows you the whole way.
-
-At the end you get a print of your own, made from your visit: the line of light is the way you came, and the sun is the one you stayed with longest.
-
-The sentences are fiction. They are all in [`src/story.js`](src/story.js).
+The sentences are fiction. They're all in [`src/story.js`](src/story.js).
 
 ## Visiting
 
 | | |
 |---|---|
-| Walk | `W A S D` or arrow keys, `Shift` to hurry. On a phone, tap the ground. |
-| Look | Mouse, or drag |
-| Fly to a photograph | Click it, or `Enter` when you are facing it |
-| Turn it into the next | Press and pull, or `Enter` |
-| Look closer | Wheel, pinch, or the button. This loads the full-resolution file. |
-| Walk on | `Esc` |
-| All photographs | `I` |
-| Sound | `M` |
-| Let it play | `F` |
+| Go on | Scroll, tap, `Space`, arrow keys, or the button |
+| Go back | Scroll up, or the left arrow |
+| Do something | Press and drag where the ring symbol asks. "Show me" does it for you. |
+| Look closer | Opens the full-resolution photograph. Wheel or pinch to zoom. |
+| All photographs | Press the clock |
 
-**For a gallery screen:** open the link with `?film` on the end and press `F11`. It walks itself, turns every photograph, and starts again. Move the mouse firmly and the visitor has control. Left alone, it goes back to playing (`?idle=off` prevents that).
+**For a gallery screen:** open the link with `?film` on the end and press `F11`. It plays the whole story by itself and starts again. Moving the mouse firmly gives the visitor control.
 
 ## How it is made
 
 | | |
 |---|---|
-| Global illumination | [`bake/probes.cpp`](bake/probes.cpp), a multithreaded C++ path tracer, measures the light arriving from every direction at 122,880 points in each world. The page only looks it up. |
-| Displacement mapping | The sea is moved by four real wave trains. Each photograph has relief: what is dark in it stands forward. |
-| Fractal trees | Grown by recursion in [`src/geo.js`](src/geo.js) |
-| Alpha masking | Leaves, railings, passers-by, and the torn edges of the photographs |
-| Procedural textures | Concrete, steel, bark, moss, wet stone and every window are computed, not painted |
-| Soft shadows | The further away the thing in front of the light, the softer its edge |
-| Ambient occlusion | Measured on screen, in the same pass as the light shafts |
-| Planar reflection | A second camera under the water draws the sea, the pools and the wet street |
-| Flow maps | Water runs round what stands in it. Each photograph is its own flow map. |
-| Particles | Sparks, dust, leaves, rain, birds, traffic, and 39,648 grains of photograph |
-| Volumetric light and bloom | Shafts marched through the shadow map; five levels of glow |
+| Art style | Each room is printed in five colours chosen by how much light arrives. Only gold, lamps and the photographs keep colours of their own. Ink lines are drawn wherever a surface turns or ends. |
+| Global illumination | [`bake/light.cpp`](bake/light.cpp), a multithreaded C++ path tracer: five bounces and 512 rays at every corner of every room, with ambient occlusion included |
+| Displacement mapping | Each photograph is split into who stands in front and what is behind, each with its own depth. From where you stand it matches the original. Move, and it opens up. The sea is displaced by four wave trains. |
+| Fractal trees | Grown by recursion in [`src/kit.js`](src/kit.js) |
+| Alpha masking | Leaves, railings, passers-by, and the figures in the photographs |
+| Procedural textures | Stone courses, bark, terraces and clouds are computed, not painted |
+| Soft shadows | One 4096-pixel shadow map, six filtered samples |
+| Planar reflection | A second camera under the water, skipped whenever no water can be seen |
+| Flow map | Water runs round what stands in it |
+| Particles | Dust in the light, and 760 loose leaves |
+| Volumetric light and bloom | Rays from the sun, a beam in the dance, five levels of glow |
 
-The photographs are left out of all this. When you stand in front of one it is drawn at the resolution of your screen in its own colours, with no grading, glow or grain.
+In front of a photograph, all of this steps back: no haze, glow, line or grain is drawn on it. `node test/true.mjs` compares each one on screen with its file.
 
-Measured on 22 December 2026 with `node test/speed.mjs` (headless Edge, Intel Iris Xe integrated graphics, 1920 × 1080 screen): 55 to 60 FPS in all five worlds. On that laptop the scenery is drawn at 60 to 78% of the screen's resolution and sharpened to hold that speed. A stronger graphics card gets the full resolution and finer edges.
+Measured on 22 December 2026 with `node test/speed.mjs` (headless Edge, Intel Iris Xe integrated graphics, 1920 × 1080, full resolution, 4× edge smoothing): 14 to 17 ms a frame at 13 of the 15 places measured, where 16.7 ms is 60 a second. The leaves are the heaviest at 22 ms, and the last bridge the lightest at 10. Walking between photographs, the middle frame takes 16.7 ms and about one in a hundred takes twice that or more. If a computer can't keep up, the page lowers its own resolution, to 62% at the least.
 
 ## Building it
 
 ```
 npm install
 node build.mjs               # src/ -> docs/app.js
-node bake/bake.mjs 512       # relight, after changing src/places.js (add a number 0-4 for one world)
-node test/visit.mjs          # one visitor, start to finish, real input (add "phone")
-node test/film.mjs           # the whole thing hands-free, in real time
-node test/speed.mjs          # frame pacing
+node bake/bake.mjs 512       # relight, after changing src/rooms.js or src/kit.js (add 0,3 for only those rooms)
+node test/count.mjs          # geometry
+node test/true.mjs           # photographs on screen against their files
+node test/visit.mjs          # the whole route by mouse, touch and keyboard (add "slow" for real time)
+node test/film.mjs           # hands-free (add "slow" for real time)
+node test/speed.mjs          # milliseconds a frame
 ```
 
-Relighting needs [Zig](https://ziglang.org) as the C++ compiler (set `ZIG`). The tests drive Microsoft Edge. `prep/photos.py` makes the web copies from a folder of originals.
+Relighting needs [Zig](https://ziglang.org) as the C++ compiler (set `ZIG`). The tests drive Microsoft Edge. `prep/photos.py` makes the web copies from a folder of originals, and `prep/layers.py` splits them into front and back.
 
 ## Made with
 
