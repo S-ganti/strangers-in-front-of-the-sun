@@ -1,78 +1,30 @@
-@font-face{font-family:"League Gothic";src:url(font/lg.woff) format("woff");font-display:block}
 @font-face{font-family:"Familjen Grotesk";src:url(font/fg.woff) format("woff");font-weight:400 700;font-display:block}
-:root{--text:#fff4dc;--veil:42,13,24;--ease:cubic-bezier(.2,.7,.1,1);--m:max(4vw,20px);--col:24.5vw}
+:root{--bg:#050505;--ink:#f2f2f2;--m:clamp(18px,2.6vw,52px);--ease:cubic-bezier(.2,.7,.1,1)}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:#170810;color:var(--text);font:500 17px/1.35 "Familjen Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
-.grab #c{cursor:grab}.held #c{cursor:grabbing}
-#veil{position:fixed;inset:0;background:#170810;pointer-events:none;transition:opacity 1.8s}
-.ready #veil{opacity:0}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:.62em 1.15em;line-height:1.2;white-space:nowrap;transition:background .25s,color .25s,opacity .4s;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.quiet:hover{text-decoration:underline;text-underline-offset:.3em}
-
-#intro{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .9s var(--ease),visibility 0s .9s;color:#fff4dc}
-.title.ready #intro{opacity:1;visibility:visible;transition:opacity 1.6s .5s}
-h1{position:absolute;left:var(--m);top:max(3.4vh,18px);font:400 min(11.6vw,25vh)/.84 "League Gothic",Impact,sans-serif;text-transform:uppercase;letter-spacing:.004em;margin-left:-.03em}
-#start{position:absolute;left:var(--m);bottom:max(5vh,24px);right:var(--m);display:flex;align-items:flex-end;justify-content:space-between;gap:24px;pointer-events:auto}
-#start p{font-size:clamp(20px,1.9vw,34px);line-height:1.2;max-width:19em;text-wrap:balance}
-#start div{display:flex;gap:6px}
-#enter,#on,#shut{background:var(--text);color:rgb(var(--veil))}
-#enter{background:#fff4dc;color:#2a0d18}
-#enter:hover,#on:hover{background:#ffc861;color:#2a0d18}
-
-/* The clock is a ring too. One piece of it is drawn for every room. */
-#clock{position:fixed;right:max(2.2vw,16px);top:max(2.2vw,16px);width:74px;height:74px;padding:0;border-radius:50%;z-index:6;color:var(--text)}
-#clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:currentColor;stroke-width:3}
-#arcs path{opacity:.28;transition:opacity .8s,stroke .8s,stroke-width .3s}#arcs path.on{opacity:1;stroke:#e9a93c;stroke-width:6}
-#clock b{font:400 27px/74px "League Gothic",Impact,sans-serif;letter-spacing:.02em}
-#clock:hover path{stroke-width:5}
-nav{position:fixed;right:calc(max(2.2vw,16px) + 84px);top:max(2.2vw,16px);height:74px;display:flex;align-items:center;font-size:15px;opacity:0;transition:opacity .4s;color:var(--text);z-index:6}
-nav:hover,nav:focus-within,#clock:hover~nav,.open nav,.title nav{opacity:1}.title #film{display:none}
-@media (pointer:coarse){nav{opacity:.9}}
-
-/* The story stands in the empty part of every picture, beside the photograph. */
-#tell{position:fixed;left:var(--m);bottom:max(7vh,28px);width:var(--col);z-index:4;color:var(--text);opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s;pointer-events:none}
-#tell::before{content:"";position:fixed;z-index:-1;left:-40vw;bottom:-40vh;width:calc(var(--col) + 62vw);height:112vh;background:radial-gradient(closest-side,rgba(var(--veil),.84),rgba(var(--veil),.55) 45%,rgba(var(--veil),0));opacity:.9}
-#tell.on{opacity:1;transform:none;transition:opacity 1.1s,transform 1.1s var(--ease)}
-.right #tell{left:auto;right:var(--m)}.right #tell::before{left:auto;right:-46vw;width:calc(var(--col) + 55vw)}
-#say{font-size:clamp(21px,1.72vw,34px);line-height:1.24;letter-spacing:-.006em;text-wrap:pretty}
-#hint{display:none;align-items:center;gap:.7em;margin-top:1.3em;font-size:clamp(16px,1.12vw,21px);line-height:1.25}
-#hint.on{display:flex}
-#hint i{flex:none;width:1.5em;height:1.5em;border:.2em solid #e9a93c;border-radius:50%;animation:pulse 1.9s infinite var(--ease)}
-@keyframes pulse{0%,100%{transform:scale(.62)}50%{transform:scale(1)}}
-.under{display:flex;gap:4px;margin-top:1.5em;pointer-events:none}
-#tell.on .under{pointer-events:auto}
-#near{display:none}.photo #near{display:block}
-.doing #on{background:none;color:var(--text)}.doing #on:hover{background:none;text-decoration:underline;text-underline-offset:.3em}
-.film .under,.film #hint,.film nav,.film #clock{display:none}.film #c{cursor:none}
-.title #tell{display:none}
-
-#close{position:fixed;inset:0;background:#08080a;z-index:8;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;overflow:hidden}
-#close.on{opacity:1;visibility:visible;transition:opacity .35s}
-#pic{position:absolute;left:0;top:0;transform-origin:0 0;cursor:grab;touch-action:none}
-#shut{position:absolute;right:max(2.2vw,16px);top:max(2.2vw,16px);background:#fff4dc;color:#1a0c12}
-
-#index{position:fixed;inset:0;background:#170810;color:#fff4dc;z-index:5;overflow:auto;touch-action:pan-y;padding:max(5vh,30px) var(--m) 80px;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
-#index.on{opacity:1;visibility:visible;transition:opacity .35s}.open #clock,.open nav{color:#fff4dc}
-#plain{max-width:34em;margin-bottom:2em}
-#grid section{display:grid;grid-template-columns:minmax(9em,20vw) 1fr;gap:0 24px;margin-bottom:64px}
-#grid h2{font:400 clamp(38px,4.4vw,78px)/.95 "League Gothic",Impact,sans-serif;text-transform:uppercase}
-#grid section>div{display:flex;flex-wrap:wrap;gap:30px 24px;align-items:flex-end}
-#grid button{padding:0;text-align:left;width:min-content;white-space:normal;align-self:flex-start}
-#grid img{display:block;height:clamp(170px,30vh,340px);width:auto;transition:opacity .3s}
-#grid button:hover img{opacity:.82}
-#grid span{display:block;padding-top:.75em;font-size:16px;line-height:1.35}
-
-@media (max-aspect-ratio:1/1){
-  :root{--col:calc(100vw - 2*var(--m))}
-  h1{font-size:min(21vw,16vh);right:var(--m)}h1 br{display:none}
-  #start{flex-direction:column;align-items:flex-start}
-  .title #clock{top:auto;bottom:max(5vh,24px)}.title nav{display:none}
-  #tell{bottom:max(3.4vh,20px)}.right #tell{left:auto;right:var(--m)}.right #tell::before{left:auto;right:-40vw}
-#say{font-size:clamp(19px,5.1vw,30px)}
-  .right #tell{left:var(--m);right:var(--m)}#tell::before,.right #tell::before{left:-30vw;right:-30vw;width:auto;bottom:-26vh;height:82vh}
-  #clock{width:60px;height:60px}#clock b{font-size:22px;line-height:60px}nav{height:60px;right:calc(max(2.2vw,16px) + 66px)}
-  #grid section{grid-template-columns:1fr;gap:14px}#grid img{height:auto;width:min(100%,60vw)}#grid button{width:100%}
-}
-@media (prefers-reduced-motion:reduce){#hint i{animation:none}}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Familjen Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;outline:0;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+#veil{position:fixed;inset:0;background:var(--bg);opacity:1;pointer-events:none;transition:opacity 1.6s var(--ease)}
+.ready #veil{opacity:0}.ready #veil.on{opacity:1;transition-duration:.6s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+#intro,#cap,#help,#back,nav{opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s}
+.title.ready #intro,.walk #cap,.walk nav,.ready nav,.near #back,.walk #help{opacity:1;visibility:visible;transition:opacity 1.2s var(--ease)}
+#intro{position:fixed;left:var(--m);top:var(--m);max-width:min(30ch,88vw)}
+h1{font-size:clamp(34px,4.3vw,84px);font-weight:600;line-height:1;letter-spacing:-.03em;text-wrap:balance}
+#intro p{margin:1.1em 0 1.5em;font-size:clamp(17px,1.25vw,23px);max-width:28ch;text-wrap:pretty}
+#go{background:var(--ink);color:#050505;font-weight:600;font-size:18px;padding:.72em 1.5em;transition:background .25s,transform .15s}#go:hover{background:#fff}#go:active{transform:translateY(1px)}
+#cap{position:fixed;left:var(--m);top:calc(var(--m) - .2em);font-size:clamp(20px,1.6vw,30px);line-height:1.2;letter-spacing:-.015em;text-shadow:0 0 14px rgba(5,5,5,.7)}#cap b{font-weight:600}#cap span{font-weight:400}
+#help{position:fixed;left:var(--m);bottom:calc(var(--m) + 74px);max-width:34ch;pointer-events:none;text-shadow:0 0 12px rgba(5,5,5,.8)}.walk #help{animation:away 1s 11s forwards}@keyframes away{to{opacity:0;visibility:hidden}}
+.touch{display:none}@media (pointer:coarse){.mouse{display:none}.touch{display:inline}nav button span{display:none}}
+#back{position:fixed;right:var(--m);top:calc(var(--m) - .6em);background:#050505;color:var(--ink);padding:.6em 1.15em;font-weight:600}#back:hover{background:#262626}
+/* the menu is the hall itself: ten doorways in a row */
+nav{position:fixed;left:var(--m);bottom:max(var(--m),env(safe-area-inset-bottom));display:flex;gap:0;margin-left:-9px}
+nav button{position:relative;width:28px;height:52px;padding:0 9px}
+nav i{display:block;height:100%;background:var(--ink);background:var(--ink);transform-origin:bottom;transform:scaleY(.62);transition:transform .35s var(--ease);box-shadow:0 0 0 1px rgba(242,242,242,.34)}
+nav button:hover i,nav button[aria-current] i{transform:none}
+nav span{position:absolute;left:9px;bottom:100%;padding-bottom:9px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;color:#f2f2f2;text-shadow:0 0 12px rgba(5,5,5,.9)}
+nav button:hover span,nav button:focus-visible span{opacity:1}
+.walk nav button:hover~*,.near nav{opacity:1}.near nav,.near #help{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#fail{position:fixed;inset:auto var(--m) var(--m) auto;max-width:34ch;background:#050505;padding:1em 1.2em;z-index:2}
+@media (max-width:640px){nav{right:var(--m);margin:0 -5px}nav button{flex:1;width:auto;padding:0 5px;height:48px}nav span{left:5px}nav button:nth-last-child(-n+4) span{left:auto;right:5px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}

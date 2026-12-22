@@ -1,76 +1,59 @@
 # Strangers in Front of the Sun
 
-A photography exhibition by Sriharsh Ganti. At 7:42 on a warm evening, somebody about to propose drops the ring off a bridge. Fourteen photographs carry it back.
+A photography exhibition by Sriharsh Ganti, in a place you can walk through. Ten rooms, one colour each. In every room the photographs are the only light.
 
 **Visit: https://s-ganti.github.io/strangers-in-front-of-the-sun/**
 
-![The title, over a ring as tall as a cathedral standing in the sea](docs/card.jpg)
+![A dark hall over black water, with ten tall doorways, each glowing its own colour](docs/card.jpg)
 
-The ring is small. It doesn't feel small to the person who lost it, so in every room it stands as large as it feels: a building in the sea, a line of arches, a tunnel. In the last room you hand it back, and it's the size of a ring again.
-
-| Room | The ring is | What you do |
-|---|---|---|
-| The evening | A building standing in the sea | Set off after it |
-| The bridge | Half rings, nested, over a dry river | Raise the river until its reflection closes them |
-| The sea | Three rings turning inside each other | Throw the ring to a dancer's hand |
-| The orchard | A wreath of branches | Be the wind that clears the leaves |
-| The last train | A tunnel of hoops | Turn a photograph's four rings until they agree, then go through it |
-| The dance | A halo over a dark floor | Move the only light until you find it |
-| The bridge, still | Gold, with the sun as its stone | Press and hold, and give it back |
-| 7:43 | The first room again | Watch the sun go down |
-
-The sentences are fiction. They're all in [`src/story.js`](src/story.js).
+You start in a dark hall standing in black water. Each doorway leads to a room built from something inside its main photograph: the railing of a bridge, a reed bed, a building site, a sky full of birds. Thirty photographs hang in them, in black and white, red, orange, yellow, green, cyan, blue, pink, white and black.
 
 ## Visiting
 
 | | |
 |---|---|
-| Go on | Scroll, tap, `Space`, arrow keys, or the button |
-| Go back | Scroll up, or the left arrow |
-| Do something | Press and drag where the ring symbol asks. "Show me" does it for you. |
-| Look closer | Opens the full-resolution photograph. Wheel or pinch to zoom. |
-| All photographs | Press the clock |
+| Look | Drag |
+| Walk | Click or tap the floor or a door, or use `W` `A` `S` `D` or the arrow keys. `Shift` runs. |
+| See a photograph | Click it. Wheel or pinch to zoom, drag to move, `Esc` to go back. `Space` opens the nearest one. |
+| Go straight to a room | The ten coloured bars |
+| Watch | Leave it alone for 45 seconds and it walks round by itself. Add `?idle=off` to the link to stop that. |
 
-**For a gallery screen:** open the link with `?film` on the end and press `F11`. It plays the whole story by itself and starts again. Moving the mouse firmly gives the visitor control.
+It needs a browser with WebGL 2.
 
 ## How it is made
 
 | | |
 |---|---|
-| Art style | Each room is printed in five colours chosen by how much light arrives. Only gold, lamps and the photographs keep colours of their own. Ink lines are drawn wherever a surface turns or ends. |
-| Global illumination | [`bake/light.cpp`](bake/light.cpp), a multithreaded C++ path tracer: five bounces and 512 rays at every corner of every room, with ambient occlusion included |
-| Displacement mapping | Each photograph is split into who stands in front and what is behind, each with its own depth. From where you stand it matches the original. Move, and it opens up. The sea is displaced by four wave trains. |
-| Fractal trees | Grown by recursion in [`src/kit.js`](src/kit.js) |
-| Alpha masking | Leaves, railings, passers-by, and the figures in the photographs |
-| Procedural textures | Stone courses, bark, terraces and clouds are computed, not painted |
-| Soft shadows | One 4096-pixel shadow map, six filtered samples |
-| Planar reflection | A second camera under the water, skipped whenever no water can be seen |
-| Flow map | Water runs round what stands in it |
-| Particles | Dust in the light, and 760 loose leaves |
-| Volumetric light and bloom | Rays from the sun, a beam in the dance, five levels of glow |
+| Light | [`build/light.cpp`](build/light.cpp), multithreaded C++. Every photograph is a lamp. Its light is worked out at every corner of the room, with soft shadows and bounced light, and in the air. |
+| Rooms | [`build/rooms.py`](build/rooms.py) builds the geometry and runs the light. |
+| Picture | three.js with its own shaders: a mirror under the water, light in the air, glow, stone textures |
+| Photographs | Shown at full size. Glow, haze and grain are never drawn on them, and `test/walk.mjs` compares what is on screen with the file. |
 
-In front of a photograph, all of this steps back: no haze, glow, line or grain is drawn on it. `node test/true.mjs` compares each one on screen with its file.
+Measured on 22 December 2026 with `node test/speed.mjs` (headless Edge, Intel Iris Xe integrated graphics, 1920 x 1080): 7 to 13 ms a picture in the hall and all ten rooms, where 16.7 ms is 60 a second. If a computer can't keep up, the page lowers its own sharpness, to 55% at the least.
 
-Measured on 22 December 2026 with `node test/speed.mjs` (headless Edge, Intel Iris Xe integrated graphics, 1920 × 1080, full resolution, 4× edge smoothing): 14 to 17 ms a frame at 13 of the 15 places measured, where 16.7 ms is 60 a second. The leaves are the heaviest at 22 ms, and the last bridge the lightest at 10. Walking between photographs, the middle frame takes 16.7 ms and about one in a hundred takes twice that or more. If a computer can't keep up, the page lowers its own resolution, to 62% at the least.
-
-## Building it
+## Running and building
 
 ```
 npm install
-node build.mjs               # src/ -> docs/app.js
-node bake/bake.mjs 512       # relight, after changing src/rooms.js or src/kit.js (add 0,3 for only those rooms)
-node test/count.mjs          # geometry
-node test/true.mjs           # photographs on screen against their files
-node test/visit.mjs          # the whole route by mouse, touch and keyboard (add "slow" for real time)
-node test/film.mjs           # hands-free (add "slow" for real time)
-node test/speed.mjs          # milliseconds a frame
+node serve.mjs                      # then open http://localhost:4180
+node build/web.mjs                  # src/ -> docs/app.js
+
+zig c++ -O3 -march=native build/light.cpp -o build/light.exe
+python build/rooms.py blue          # one room and its light
+python build/rooms.py all           # all rooms, then the hall
+
+node test/walk.mjs a                # also b and c: doors, walking, photographs, phone, hands-free
+node test/speed.mjs                 # milliseconds a picture (run it alone)
+node test/sharp.mjs                 # real frame rate (run it alone)
 ```
 
-Relighting needs [Zig](https://ziglang.org) as the C++ compiler (set `ZIG`). The tests drive Microsoft Edge. `prep/photos.py` makes the web copies from a folder of originals, and `prep/layers.py` splits them into front and back.
+The rooms need Python with NumPy and Pillow, and [Zig](https://ziglang.org) as the C++ compiler. The tests drive Microsoft Edge. `build/photos.py <folder>` makes the web copies from the originals. The black and white room's structure was modelled in Blender and is stored in `build/well.npz`.
+
+Earlier editions are in the git history.
 
 ## Made with
 
 - [three.js](https://github.com/mrdoob/three.js) (MIT), rendering
-- [League Gothic](https://github.com/theleagueof/league-gothic) and [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) (SIL OFL 1.1)
+- [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) (SIL OFL 1.1)
 
 Code is MIT. The photographs are © Sriharsh Ganti, all rights reserved. See [LICENSE](LICENSE).

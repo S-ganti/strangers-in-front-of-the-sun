@@ -1,5 +1,11 @@
 node_modules/
 test/shots/
+test/*.log
 test/*.jpg
+build/*.exe
+build/*.pdb
+build/*.lib
+build/*.log
+__pycache__/
 prep/703.jpg
 prep/198.jpg

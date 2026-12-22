@@ -1,0 +1,212 @@
+{
+ "mono0": {
+  "w": 2971,
+  "h": 4456,
+  "src": "clean-3",
+  "when": "February 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "mono1": {
+  "w": 4112,
+  "h": 2741,
+  "src": "bridge-5",
+  "when": "February 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "mono2": {
+  "w": 5184,
+  "h": 3456,
+  "src": "20240608-_MG_3783",
+  "when": "June 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "red0": {
+  "w": 3674,
+  "h": 2449,
+  "src": "orange-2",
+  "when": "February 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "red1": {
+  "w": 3720,
+  "h": 2480,
+  "src": "orange-3",
+  "when": "February 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "red2": {
+  "w": 2999,
+  "h": 4498,
+  "src": "20240607-_MG_3484",
+  "when": "June 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "orange0": {
+  "w": 3456,
+  "h": 5184,
+  "src": "_MG_6856",
+  "when": "August 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "orange1": {
+  "w": 3456,
+  "h": 5184,
+  "src": "_MG_1257",
+  "when": "November 2025",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "orange2": {
+  "w": 5184,
+  "h": 3456,
+  "src": "_MG_1745",
+  "when": "January 2026",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "yellow0": {
+  "w": 4736,
+  "h": 3157,
+  "src": "_MG_1186",
+  "when": "November 2025",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "yellow1": {
+  "w": 4250,
+  "h": 2257,
+  "src": "_MG_1195",
+  "when": "November 2025",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "yellow2": {
+  "w": 4392,
+  "h": 2928,
+  "src": "_MG_1619",
+  "when": "January 2026",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "green0": {
+  "w": 3456,
+  "h": 4673,
+  "src": "20240606-_MG_3451",
+  "when": "June 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "green1": {
+  "w": 3031,
+  "h": 4547,
+  "src": "20240606-_MG_3452",
+  "when": "June 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "green2": {
+  "w": 3804,
+  "h": 3428,
+  "src": "_MG_1788",
+  "when": "January 2026",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "cyan0": {
+  "w": 3456,
+  "h": 5184,
+  "src": "_MG_6452",
+  "when": "August 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "cyan1": {
+  "w": 3456,
+  "h": 5184,
+  "src": "_MG_6993",
+  "when": "August 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "cyan2": {
+  "w": 3456,
+  "h": 5184,
+  "src": "_MG_6444",
+  "when": "August 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "blue0": {
+  "w": 5184,
+  "h": 3456,
+  "src": "_MG_1793",
+  "when": "January 2026",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "blue1": {
+  "w": 5184,
+  "h": 3456,
+  "src": "_MG_1853",
+  "when": "January 2026",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "blue2": {
+  "w": 5328,
+  "h": 4000,
+  "src": "gokul-5",
+  "when": "September 2023",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "pink0": {
+  "w": 4625,
+  "h": 3083,
+  "src": "_MG_8319",
+  "when": "January 2025",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "pink1": {
+  "w": 4000,
+  "h": 4000,
+  "src": "gokul-6",
+  "when": "September 2023",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "pink2": {
+  "w": 5877,
+  "h": 3918,
+  "src": "Impala-4",
+  "when": "June 2023",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "white0": {
+  "w": 5184,
+  "h": 3456,
+  "src": "_MG_9389",
+  "when": "April 2025",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "white1": {
+  "w": 3353,
+  "h": 5030,
+  "src": "_MG_7479",
+  "when": "September 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "white2": {
+  "w": 3456,
+  "h": 5184,
+  "src": "_MG_6413",
+  "when": "August 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "black0": {
+  "w": 3456,
+  "h": 3456,
+  "src": "trueB&W-2",
+  "when": "March 2024",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "black1": {
+  "w": 5184,
+  "h": 3456,
+  "src": "_MG_1492",
+  "when": "November 2025",
+  "profile": "sRGB IEC61966-2.1"
+ },
+ "black2": {
+  "w": 6000,
+  "h": 4000,
+  "src": "raw-1",
+  "when": "May 2023",
+  "profile": "sRGB IEC61966-2.1"
+ }
+}

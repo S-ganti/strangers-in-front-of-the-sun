@@ -1,5 +1,6 @@
+# python test/sheet.py out name name ...   joins pictures two by two
 import sys
 from PIL import Image
-n=sys.argv[2:];c=int(sys.argv[1]);w=1700//c;I=[Image.open(f'test/shots/{x}.jpg') for x in n];h=int(w*I[0].height/I[0].width);S=Image.new('RGB',(w*c+4*(c-1),(h+4)*-(-len(n)//c)),(128,0,128))
-for k,i in enumerate(I): S.paste(i.resize((w,h),Image.LANCZOS),((w+4)*(k%c),(h+4)*(k//c)))
-S.save('test/shots/_s.jpg',quality=90)
+fs=sys.argv[2:]; W,H=1000,562; s=Image.new('RGB',(W*2,H*((len(fs)+1)//2)))
+for i,f in enumerate(fs): s.paste(Image.open(f'test/shots/{f}.jpg').resize((W,H),Image.LANCZOS),(i%2*W,i//2*H))
+s.save(f'test/shots/{sys.argv[1]}.jpg',quality=88)

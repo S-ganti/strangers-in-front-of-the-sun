@@ -4,28 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Strangers in Front of the Sun</title>
-<meta name="description" content="At 7:42 on a warm evening, somebody dropped a ring off a bridge. Fourteen photographs carry it back. A walk-through photography exhibition by Sriharsh Ganti.">
+<meta name="description" content="Thirty photographs in ten rooms. Each room is one colour, and its photograph is the only light.">
+<meta name="theme-color" content="#050505">
 <meta property="og:title" content="Strangers in Front of the Sun">
-<meta property="og:description" content="At 7:42 on a warm evening, somebody dropped a ring off a bridge. Fourteen photographs carry it back.">
+<meta property="og:description" content="Thirty photographs in ten rooms. Each room is one colour, and its photograph is the only light.">
 <meta property="og:image" content="https://s-ganti.github.io/strangers-in-front-of-the-sun/card.jpg">
+<meta property="og:url" content="https://s-ganti.github.io/strangers-in-front-of-the-sun/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2a0d18">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=world1">
+<link rel="preload" href="font/fg.woff" as="font" type="font/woff" crossorigin>
 </head>
 <body class="title">
-<canvas id="c" aria-label="Seven rooms and one enormous ring, in which photographs tell a story"></canvas>
+<canvas id="c" tabindex="0" aria-label="A dark hall with ten doorways. Drag to look around, click to walk."></canvas>
 <div id="veil"></div>
 <header id="intro">
-  <h1>Strangers in front<br>of the sun</h1>
-  <div id="start"><p id="first"></p><div><button id="enter" type="button">Go after it</button><button id="play" type="button" class="quiet">Watch it play</button></div></div>
+<h1>Strangers in Front of the Sun</h1>
+<p>Ten rooms, one colour each. The photograph is the only light.</p>
+<button id="go">Walk in</button>
 </header>
-<button id="clock" type="button" aria-expanded="false" aria-controls="index" aria-label="All photographs"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="arcs"></g></svg><b id="time">7:42</b></button>
-<nav aria-label="Exhibition"><button id="mute" type="button" aria-pressed="true">Sound on</button><button id="film" type="button">Watch it play</button></nav>
-<div id="tell"><p id="say" aria-live="polite"></p><p id="hint" aria-live="polite"><i></i><span></span></p><div class="under"><button id="on" type="button">Go on</button><button id="near" type="button" class="quiet">Look closer</button></div></div>
-<section id="close" aria-label="Photograph, full size"><img id="pic" alt="" draggable="false"><button id="shut" type="button">Back</button></section>
-<section id="index" aria-label="All photographs"><p id="plain" hidden>This browser could not open the rooms, so here are the photographs and their story. Choose one to see it full size.</p><div id="grid"></div></section>
-<noscript>The exhibition needs JavaScript.</noscript>
-<script type="module" src="app.js"></script>
+<p id="cap"><b id="room"></b> <span id="when"></span></p>
+<p id="help"><span class="mouse">Drag to look. Click or use W A S D to walk. Click a photograph to see all of it.</span><span class="touch">Drag to look. Tap to walk. Tap a photograph to see all of it.</span></p>
+<button id="back">Back</button>
+<nav aria-label="Rooms"></nav>
+<p id="fail" hidden>This needs a browser with 3D graphics (WebGL 2) switched on. Reload to try again.</p>
+<script type="module" src="app.js?v=world1"></script>
 </body>
 </html>

@@ -1,3 +1,0 @@
-// node test/count.mjs   how much geometry each room holds, and whether any of it is broken
-import { makeRoom, ROOMS } from '../src/rooms.js'
-for (let i = 0; i < ROOMS; i++) { const t = Date.now(), w = makeRoom(i); let q = 0; for (const c of w.kit.cells.values()) q += c.length / 3; const all = [w.kit, ...w.moving.map(m => m.kit)]; console.log(i, w.name.padEnd(8), 'corners', w.kit.count, 'triangles', q, '| moving', w.moving.map(m => m.kit.count).join(',') || 0, '| leaves', w.leaves.length, 'people', w.people.length, '|', Date.now() - t, 'ms', all.some(k => k.p.some(Number.isNaN) || k.n.some(Number.isNaN)) ? 'BROKEN' : 'ok') }
