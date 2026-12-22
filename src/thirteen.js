@@ -1,0 +1,25 @@
+// The thirteenth photograph: made from how you walked, what you stayed with, and the sun you pick.
+import PH from './photos.json' with { type: 'json' }
+export const SUNS = {   // ground, far sky, halo, disc: each taken from its photograph
+  480: ['#071a1d', '#0f7f8c', '#cfe6e6', '#fff6e2'], 508: ['#04171c', '#12606d', '#8fd0d6', '#eafcff'], 425: ['#0a0a0a', '#3a3a3a', '#b9b9b9', '#ffffff'], 659: ['#8d8d8d', '#ececec', '#ffffff', '#ffffff'], 914: ['#000000', '#050505', '#5a5a5a', '#ffffff'], 891: ['#040404', '#4b4b4b', '#d9d9d9', '#ffffff'],
+  234: ['#050505', '#c9c9c9', '#f3f3f3', '#ffffff'], 74: ['#0c0200', '#8a2a04', '#ff9a1c', '#fff3c4'], 809: ['#00121c', '#0077a0', '#10d8ff', '#f6ffff'], 172: ['#02030c', '#062a86', '#2f86ff', '#dcedff'], 848: ['#070605', '#2a2521', '#c8b08e', '#fff6e6'], 165: ['#d8d8d8', '#fbfbfb', '#ffffff', '#ffffff'] }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), rgba = (h, a) => `rgba(${hex(h).join(',')},${a})`
+export function develop(canvas, visit, sun, figs, W = 2400) {
+  const H = Math.round(W / 1.5), c = canvas.getContext('2d', { willReadFrequently: true }), k = W / 2400, [ground, far, halo, disc] = SUNS[sun], pale = sun === 165 || sun === 659 || sun === 234; canvas.width = W; canvas.height = H
+  const hz = H * .70, sx = W * .5, sy = H * .47, R = H * .235; let g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, far); g.addColorStop(1, halo); c.fillStyle = far; c.fillRect(0, 0, W, H); c.globalAlpha = .55; c.fillStyle = g; c.fillRect(0, 0, W, hz); c.globalAlpha = 1
+  g = c.createRadialGradient(sx, sy, R * .8, sx, sy, H * .95); g.addColorStop(0, rgba(halo, .95)); g.addColorStop(.35, rgba(halo, .35)); g.addColorStop(1, rgba(halo, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H)
+  if (pale) { c.fillStyle = '#0a0a0a'; c.beginPath(); c.arc(sx, sy, R, 0, 7); c.fill(); g = c.createRadialGradient(sx, sy, R, sx, sy, R * 1.12); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, R * 1.12, 0, 7); c.arc(sx, sy, R, 0, 7, true); c.fill() }
+  else { g = c.createRadialGradient(sx, sy, 0, sx, sy, R); g.addColorStop(0, '#fff'); g.addColorStop(.7, disc); g.addColorStop(1, disc); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, R, 0, 7); c.fill() }
+  g = c.createLinearGradient(0, hz, 0, H); g.addColorStop(0, rgba(ground, .82)); g.addColorStop(1, ground); c.fillStyle = far; c.fillRect(0, hz, W, H - hz); c.fillStyle = g; c.fillRect(0, hz, W, H - hz)
+  // The ground takes the light in broken strokes, as the sea does in Nos. 480 and 425.
+  let s = 9; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647; c.globalCompositeOperation = pale ? 'multiply' : 'screen'
+  for (let i = 0; i < 1500; i++) { const t = rnd() ** 1.6, y = hz + t * (H - hz), w = (12 + 130 * t) * rnd() * k, x = sx + (rnd() + rnd() - 1) * R * (1 + t * 1.6); c.fillStyle = pale ? `rgba(20,20,20,${.25 * rnd()})` : rgba(disc, .65 * rnd() * (1 - Math.abs(x - sx) / (R * 3))); c.fillRect(x - w / 2, y, w, (1 + 5 * t) * k) }
+  // Your path, all four halls of it, as one long exposure: it leaves your feet and runs away under the sun.
+  const p = visit.path, n = p.length; c.globalCompositeOperation = pale ? 'multiply' : 'screen'; c.lineCap = 'round'; c.lineJoin = 'round'
+  if (n > 8) for (let pass = 0; pass < 3; pass++) { let px, py; for (let i = 0; i < n; i++) { const t = i / (n - 1), d = (1 - t) ** 1.5, y = hz + 5 * k + d * (H * .905 - hz), away = 1 - d ** 9, x = sx + ((p[i].x || 0) * 1.1 + Math.sin(p[i].m * .055) * .95 + Math.sin(p[i].m * .021 + 1) * .5) * R * (.10 + d * 1.9) * away, col = SUNS[p[i].near ?? sun][pass ? 2 : 3]; if (i) { c.strokeStyle = pale ? `rgba(10,10,10,${[.10, .2, .8][pass]})` : rgba(col, [.10, .28, .95][pass]); c.lineWidth = [54, 20, 5][pass] * (.10 + d) * k * (p[i].stop ? 1.7 : 1); c.beginPath(); c.moveTo(px, py); c.lineTo(x, y); c.stroke() } px = x; py = y } }
+  c.globalCompositeOperation = 'source-over'
+  const f = figs.stranger.image, fh = H * .56, fw = fh * f.width / f.height, fy = H * .925, m = document.createElement('canvas'); m.width = f.width; m.height = f.height; const mx = m.getContext('2d', { willReadFrequently: true }); mx.drawImage(f, 0, 0); const d = mx.getImageData(0, 0, m.width, m.height), ink = pale ? [6, 6, 6] : hex(ground).map(v => v * .35); for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i]; d.data[i] = ink[0]; d.data[i + 1] = ink[1]; d.data[i + 2] = ink[2] } mx.putImageData(d, 0, 0)
+  c.save(); c.globalAlpha = .55; c.filter = `blur(${5 * k}px)`; c.translate(0, fy * 2 - 8 * k); c.scale(1, -1); c.drawImage(m, sx - fw / 2, fy - fh * .5, fw, fh * .5); c.restore(); c.drawImage(m, sx - fw / 2, fy - fh, fw, fh)
+  const im = c.getImageData(0, 0, W, H), a = im.data; for (let i = 0; i < a.length; i += 4) { const e = (Math.random() + Math.random() - 1) * 13; a[i] += e; a[i + 1] += e; a[i + 2] += e } c.putImageData(im, 0, 0); return canvas
+}
+export const favourite = v => +(Object.entries(v.dwell).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 891)

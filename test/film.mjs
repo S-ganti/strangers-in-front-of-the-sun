@@ -1,0 +1,5 @@
+// node test/film.mjs [seconds]   leaves the exhibition playing itself and writes down where it is
+import { start } from './serve.mjs'
+const s = await start({ w: 1280, h: 720 }), { page } = s, T0 = Date.now(), max = +(process.argv[2] ?? 560) * 1000; await page.goto(s.base + '?film'); let old = '', worlds = new Set(), halls = new Set(), you = false, loops = 0
+while (Date.now() - T0 < max) { const v = await page.evaluate(() => ({ m: __s.S.mode, i: __s.S.i, w: __s.world()?.active?.id, f: __s.S.film, q: __s.film.q.length })).catch(() => null); if (v) { const k = `${v.i} ${v.m} ${v.w ?? ''}`; if (v.w) worlds.add(v.w); if (v.m === 'you') you = true; if (halls.size === 4 && you && v.i === 0) { loops++; break } halls.add(v.i); if (k !== old) { console.log(((Date.now() - T0) / 1000).toFixed(0).padStart(4), 's', k, 'left', v.q); old = k } } await page.waitForTimeout(500) }
+console.log('worlds', worlds.size, 'halls', halls.size, 'thirteenth', you, 'came back round', loops === 1, 'errors', [...new Set(s.errors)].join(' | ') || 'none'); await s.stop()

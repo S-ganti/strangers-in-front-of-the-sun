@@ -1,0 +1,9 @@
+// node test/speed.mjs [W H]   real-time frame pacing, uncapped quality first, at the size given (default 1920 1080)
+import { start } from './serve.mjs'
+const w = +(process.argv[2] ?? 1920), h = +(process.argv[3] ?? 1080), s = await start({ w, h }), { page } = s; await page.goto(s.base + '?idle=off'); await page.waitForFunction(() => window.__s?.S.mode === 'title', null, { timeout: 60000 }); await page.waitForTimeout(1500)
+console.log(w + 'x' + h, await page.evaluate(() => { const g = document.querySelector('#c').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e.UNMASKED_RENDERER_WEBGL) }))
+const take = async n => { await page.evaluate(() => { __s.S.scale = 1; __s.S.cap = undefined; __s.resize(); __s.perf.log.length = 0 }); await page.waitForTimeout(3200); const r = await page.evaluate(() => { const l = __s.perf.log.slice(-110).sort((a, b) => a - b), c = document.querySelector('#c'); return { fps: 1000 / (l.reduce((a, b) => a + b, 0) / l.length), p95: l[l.length * .95 | 0], res: c.width + 'x' + c.height } }); console.log(n.padEnd(16), r.fps.toFixed(1), 'fps  p95', r.p95.toFixed(1), 'ms  at', r.res) }
+await take('title'); await page.evaluate(() => { document.body.classList.remove('title'); __s.S.mode = 'walk' })
+for (const [i, n, p] of [[0, 'Morning', [0, -27, -.35, .06]], [1, 'Noon', [3, -42, -.15, .08]], [2, 'After dark', [0, -31, .1, .08]], [3, 'White', [0, -18, 0, .05]]]) { await page.evaluate(async ([i, p]) => { await __s.enterHall(i); __s.place(...p) }, [i, p]); await page.waitForTimeout(900); await take(n) }
+if (!process.argv.includes('halls')) for (const id of [480, 508, 659, 914, 74, 809, 172, 165]) { await page.evaluate(async id => { await __s.need(id); __s.S.mode = 'world'; __s.world().enter(id, __s.fit(id), true) }, id); await page.waitForTimeout(3400); await take('world ' + id) }
+await s.stop()

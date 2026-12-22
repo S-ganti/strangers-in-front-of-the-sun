@@ -1,0 +1,5 @@
+node_modules/
+test/shots/
+test/*.jpg
+prep/703.jpg
+prep/198.jpg
