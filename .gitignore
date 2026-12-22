@@ -6,6 +6,8 @@ build/*.exe
 build/*.pdb
 build/*.lib
 build/*.log
+build/ring_*.npz
+build/tmp_*
 __pycache__/
 prep/703.jpg
 prep/198.jpg

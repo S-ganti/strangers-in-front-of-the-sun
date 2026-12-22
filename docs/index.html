@@ -12,22 +12,38 @@
 <meta property="og:url" content="https://s-ganti.github.io/strangers-in-front-of-the-sun/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=world1">
+<link rel="stylesheet" href="style.css?v=world4">
 <link rel="preload" href="font/fg.woff" as="font" type="font/woff" crossorigin>
 </head>
 <body class="title">
-<canvas id="c" tabindex="0" aria-label="A dark hall with ten doorways. Drag to look around, click to walk."></canvas>
+<canvas id="c" tabindex="0" aria-label="A dark hall with ten doorways. Move the mouse to look, walk with W A S D."></canvas>
 <div id="veil"></div>
 <header id="intro">
 <h1>Strangers in Front of the Sun</h1>
-<p>Ten rooms, one colour each. The photograph is the only light.</p>
+<p>Thirty photographs in ten rooms. Each room is one colour, and its photograph is the only light.</p>
 <button id="go">Walk in</button>
 </header>
+<section id="now" aria-label="The photographs">
+<button id="shot"><img alt="" draggable="false"><img alt="" draggable="false"></button>
+<div class="tale"><h2></h2><p class="at"></p><p class="st"></p></div>
+<button id="see">Go to this photograph</button>
+</section>
+<div id="index" role="slider" tabindex="0" aria-label="Choose a photograph" aria-valuemin="1" aria-valuemax="30"></div>
 <p id="cap"><b id="room"></b> <span id="when"></span></p>
-<p id="help"><span class="mouse">Drag to look. Click or use W A S D to walk. Click a photograph to see all of it.</span><span class="touch">Drag to look. Tap to walk. Tap a photograph to see all of it.</span></p>
-<button id="back">Back</button>
+<p id="line"></p>
+<p id="help" role="status"></p>
+<section id="tale" class="tale" aria-live="polite"><h2></h2><p class="at"></p><p class="st"></p></section>
+<button id="view"><span class="mouse"><kbd>E</kbd> or click to view the photograph</span><span class="touch">View the photograph</span></button>
+<button id="back">Step back <kbd class="mouse">Esc</kbd></button>
+<button id="more" class="touch">Menu</button>
+<section id="menu" aria-label="Menu">
+<dl class="mouse"><dt>Mouse</dt><dd>Look around</dd><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk, or use the arrow keys</dd><dt><kbd>Shift</kbd></dt><dd>Walk faster</dd><dt><kbd>E</kbd></dt><dd>View a photograph, once you are close to it</dd><dt><kbd>Esc</kbd></dt><dd>Step back, or open this menu</dd></dl>
+<dl class="touch"><dt>Drag</dt><dd>Look around</dd><dt>Tap</dt><dd>Walk there</dd><dt>View</dt><dd>Appears when you are close to a photograph</dd></dl>
+<button id="on">Keep walking</button>
+</section>
 <nav aria-label="Rooms"></nav>
+<div id="ring" aria-hidden="true"></div>
 <p id="fail" hidden>This needs a browser with 3D graphics (WebGL 2) switched on. Reload to try again.</p>
-<script type="module" src="app.js?v=world1"></script>
+<script type="module" src="app.js?v=world4"></script>
 </body>
 </html>

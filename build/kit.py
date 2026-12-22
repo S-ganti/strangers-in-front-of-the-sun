@@ -1,7 +1,7 @@
 """Small modelling kit. Everything is written as x (right), y (up), d (distance walked in from the door)."""
 import numpy as np
-CONCRETE,PAVING,WATER,STEEL,PLASTER,EARTH,CLOTH=range(7)
-ALB={CONCRETE:.42,PAVING:.16,WATER:.02,STEEL:.03,PLASTER:.80,EARTH:.10,CLOTH:.62}
+CONCRETE,PAVING,WATER,STEEL,PLASTER,EARTH,CLOTH,CARVED,FALLEN=range(9)
+ALB={CONCRETE:.42,PAVING:.16,WATER:.02,STEEL:.03,PLASTER:.80,EARTH:.10,CLOTH:.62,CARVED:.62,FALLEN:.62}
 def unit(a): a=np.asarray(a,float); return a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
 class Kit:
     def __init__(s,seed=7): s.P=[];s.N=[];s.F=[];s.M=[];s.T=[];s.n=0;s.r=np.random.default_rng(seed)

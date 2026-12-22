@@ -1,0 +1,134 @@
+[
+ {
+  "room": "mono",
+  "script": "Tamil",
+  "font": "ta",
+  "text": [
+   "யாதும் ஊரே",
+   "யாவரும் கேளிர்"
+  ],
+  "en": "Every place is our home town. Everyone is our kin.",
+  "from": "Kaniyan Pungundranar, Purananuru 192",
+  "age": "Tamil, about 2,000 years old"
+ },
+ {
+  "room": "red",
+  "script": "Hebrew",
+  "font": "he",
+  "text": [
+   "דּוֹר הֹלֵךְ",
+   "וְדוֹר בָּא",
+   "וְהָאָרֶץ",
+   "לְעוֹלָם עֹמָדֶת"
+  ],
+  "en": "A generation goes, a generation comes, and the earth stands for ever.",
+  "from": "Ecclesiastes 1:4",
+  "age": "Hebrew, about 2,300 years old"
+ },
+ {
+  "room": "orange",
+  "script": "Devanagari",
+  "font": "de",
+  "text": [
+   "सूर्य आत्मा",
+   "जगतस्तस्थुषश्च"
+  ],
+  "en": "The sun is the breath of all that moves and all that stands still.",
+  "from": "Rigveda 1.115",
+  "age": "Vedic Sanskrit, about 3,000 years old"
+ },
+ {
+  "room": "yellow",
+  "script": "Old Persian cuneiform",
+  "font": "op",
+  "text": [
+   "𐏃𐎹𐏐𐎡𐎶𐎶",
+   "𐎫𐎨𐎼𐎶𐏐",
+   "𐎠𐎤𐎢𐎴𐎢𐏁"
+  ],
+  "en": "The one who built this palace.",
+  "from": "Darius, doorway at Persepolis",
+  "age": "Old Persian, about 2,500 years old"
+ },
+ {
+  "room": "green",
+  "script": "Greek",
+  "font": "el",
+  "text": [
+   "ΟΙΗ ΠΕΡ",
+   "ΦΥΛΛΩΝ ΓΕΝΕΗ",
+   "ΤΟΙΗ ΔΕ ΚΑΙ",
+   "ΑΝΔΡΩΝ"
+  ],
+  "en": "As the generations of leaves, so are those of people.",
+  "from": "Homer, Iliad 6.146",
+  "age": "Greek, about 2,700 years old"
+ },
+ {
+  "room": "cyan",
+  "script": "Chinese",
+  "font": "zh",
+  "text": [
+   "鑿戶牖以為室",
+   "當其無",
+   "有室之用"
+  ],
+  "en": "Cut doors and windows to make a room. The room is useful because of what is not there.",
+  "from": "Dao De Jing 11",
+  "age": "Chinese, about 2,300 years old"
+ },
+ {
+  "room": "blue",
+  "script": "Brahmi",
+  "font": "br",
+  "text": [
+   "𑀆𑀓𑀸𑀲𑁂𑀯",
+   "𑀲𑀓𑀼𑀦𑁆𑀢𑀸𑀦𑀁",
+   "𑀕𑀢𑀺𑀢𑁂𑀲𑀁",
+   "𑀤𑀼𑀭𑀦𑁆𑀦𑀬𑀸"
+  ],
+  "en": "Like the way of birds in the sky, their path is hard to trace.",
+  "from": "Dhammapada 92",
+  "age": "Pali, about 2,200 years old"
+ },
+ {
+  "room": "pink",
+  "script": "Greek",
+  "font": "el",
+  "text": [
+   "ΑΣΤΕΡΕΣ ΜΕΝ",
+   "ΑΜΦΙ ΚΑΛΑΝ",
+   "ΣΕΛΑΝΝΑΝ"
+  ],
+  "en": "The stars around the beautiful moon hide their bright faces when she is full.",
+  "from": "Sappho, fragment 34",
+  "age": "Greek, about 2,600 years old"
+ },
+ {
+  "room": "white",
+  "script": "Latin",
+  "font": "la",
+  "text": [
+   "PROVEHIMVR",
+   "PORTV",
+   "TERRAEQVE",
+   "VRBESQVE",
+   "RECEDVNT"
+  ],
+  "en": "We sail out of the harbour, and the lands and cities draw back.",
+  "from": "Virgil, Aeneid 3.72",
+  "age": "Latin, about 2,000 years old"
+ },
+ {
+  "room": "black",
+  "script": "Devanagari",
+  "font": "de",
+  "text": [
+   "तमसो मा",
+   "ज्योतिर्गमय"
+  ],
+  "en": "From darkness, lead me to light.",
+  "from": "Brihadaranyaka Upanishad 1.3.28",
+  "age": "Sanskrit, about 2,700 years old"
+ }
+]
