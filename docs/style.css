@@ -9,30 +9,36 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .ready #veil{opacity:0}.ready #veil.on{opacity:1;transition-duration:.6s}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-#intro,#now,#index,#tale,#cap,#line,#help,#back,#view,#more,#menu,nav{opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s}
-.title #intro,.title #now,.title #index,.read #tale,.walk:not(.near) #cap,.walk.said:not(.near,.menu) #line,.near #back,.told #help,.can #view,.walk #more,.menu #menu,.menu nav{opacity:1;visibility:visible;transition:opacity .7s var(--ease)}
+#intro,#now,#index,#tale,#cap,#line,#help,#back,#view,#more,#menu,#walks,#guide,nav{opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s}
+.title:not(.walks) :is(#intro,#now,#index),.read #tale,.walk:not(.near) #cap,.walk.said:not(.near,.menu) #line,.near #back,.told #help,.can #view,.walk #more,.menu:not(.walks) #menu,.menu:not(.walks) nav,.walks #walks,.guided #guide{opacity:1;visibility:visible;transition:opacity .7s var(--ease)}
 #intro,#index{z-index:1}
-#intro{position:fixed;left:var(--m);top:var(--m);max-width:min(48vw,1000px)}#intro h1{max-width:10.5em}
-h1{font-size:clamp(34px,4.3vw,84px);font-weight:600;line-height:1;letter-spacing:-.03em;text-wrap:balance}
-#intro p{margin:1.1em 0 1.5em;font-size:clamp(17px,1.25vw,23px);max-width:30ch;text-wrap:pretty}
-/* the title: one photograph at a time, whole, with its own story, while the hall behind turns towards its door */
-#now{position:fixed;right:0;top:0;bottom:0;width:46vw;padding:var(--m) var(--m) var(--m) 6vw;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;pointer-events:none;background:linear-gradient(to left,rgba(5,5,5,.88) 50%,rgba(5,5,5,.72) 84%,rgba(5,5,5,0))}
-#shot{position:relative;flex:0 1 58vh;width:100%;min-height:0;pointer-events:none;touch-action:pan-y}
-#shot img{position:absolute;left:0;bottom:0;max-width:100%;max-height:100%;opacity:0;transition:opacity 1.1s var(--ease)}#shot img.on{opacity:1}.title #shot img.on{pointer-events:auto}
-#now .tale{min-height:9.6em;margin-top:1.3em;transition:opacity .4s var(--ease)}#now.turn .tale{opacity:0}
-#see{padding:.35em 0;font-weight:600;border-bottom:1px solid currentColor;margin-top:.7em}.title #see{pointer-events:auto}
+/* the name is set here once; when the hall is ready the same letters are thrown onto its walls and these fade */
+h1{position:fixed;left:var(--m);width:min(100vw - 2*var(--m),8.4em);top:4.5vh;font-size:min(11.3vw,21vh);font-weight:600;line-height:.92;letter-spacing:-.035em;pointer-events:none;color:#e6e4e1;opacity:0;transition:opacity 1.4s var(--ease)}h1 span{display:block}h1 span+span{text-align:right}.title h1{opacity:1}.title.ready h1,.walk h1{opacity:0}
+#intro{position:fixed;left:var(--m);bottom:calc(var(--m) + 76px);max-width:min(34vw,520px)}
+#intro::before{content:'';position:fixed;left:0;bottom:0;width:52vw;height:52vh;z-index:-1;background:radial-gradient(ellipse at 0 100%,rgba(5,5,5,.9) 30%,transparent 71%)}
+#intro p{margin:0 0 1.2em;font-size:clamp(17px,1.25vw,23px);max-width:30ch;text-wrap:pretty;text-shadow:0 0 3px rgba(5,5,5,.6),0 0 18px #050505}
+.plain{padding:.72em 0;margin-left:1.6em;font-weight:600;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35em}.plain:hover{text-decoration-thickness:2px}
+/* below the name: one photograph at a time, whole, with its own story, while the sun behind the name crosses to its room */
+#now{position:fixed;right:0;bottom:0;width:60vw;height:50vh;padding:0 var(--m) var(--m) 2vw;display:flex;justify-content:flex-end;align-items:flex-end;gap:clamp(20px,2.2vw,44px);pointer-events:none}
+#now::before{content:'';position:absolute;inset:-9vh 0 0;z-index:-1;background:linear-gradient(to left,rgba(5,5,5,.88) 62%,transparent);mask-image:linear-gradient(transparent,#000 22%)}
+#shot{order:2;position:relative;flex:0 0 auto;width:min(29vw,41vh*var(--ar,1.5));height:41vh;pointer-events:none;touch-action:pan-y}
+#shot img{position:absolute;right:0;bottom:0;max-width:29vw;max-height:41vh;opacity:0;transition:opacity 1.1s var(--ease)}#shot img.on{opacity:1}.title #shot img.on{pointer-events:auto}
+#now .tale{flex:0 1 21em;transition:opacity .4s var(--ease)}#now.turn .tale{opacity:0}
 .tale h2{font-size:clamp(22px,1.75vw,34px);font-weight:600;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}.tale .at{margin:.25em 0 .8em}.tale .st{max-width:44ch;text-wrap:pretty}.tale p{font-size:clamp(16px,1.12vw,21px)}
 /* thirty marks, three for each room; press or drag along them */
 #index{position:fixed;left:calc(var(--m) - 4px);bottom:calc(var(--m) - 6px);height:56px;display:flex;align-items:flex-end;touch-action:none;outline-offset:4px;padding:6px 0;cursor:pointer}
-#index:focus-visible{outline:2px solid var(--ink)}#index i{display:block;width:15px;height:44px;padding:0 4px;pointer-events:none}#index i:nth-child(3n):not(:last-child){width:27px;padding-right:16px}
+#index:focus-visible{outline:2px solid var(--ink)}#index i{--b:min(15px,.94vw);display:block;width:var(--b);height:44px;padding:0 calc(var(--b)*.27);pointer-events:none}#index i:nth-child(3n):not(:last-child){width:calc(var(--b)*1.8);padding-right:calc(var(--b)*1.07)}
 #index i::after{content:"";display:block;height:100%;background:var(--ink);box-shadow:0 0 0 1px rgba(242,242,242,.34);transform:scaleY(.42);transform-origin:bottom;transition:transform .5s var(--ease)}#index i.on::after{transform:none}
 /* the story of the photograph that is open: beside it, or under it on a tall screen. The script sets where the photograph ends. */
 #tale{position:fixed;left:var(--m);width:var(--tw);bottom:var(--tb);pointer-events:none;text-shadow:0 0 3px rgba(5,5,5,.6),0 0 18px rgba(5,5,5,.8)}.tall #tale{bottom:auto;top:var(--tt);width:auto;right:var(--m)}
-#go,#on,#view{background:var(--ink);color:#050505;font-weight:600;font-size:18px;padding:.72em 1.5em;transition:background .25s,transform .15s}#go:hover,#on:hover,#view:hover{background:#fff}#go:active,#on:active,#view:active{transform:translateY(1px)}
+#go,#on,#view{white-space:nowrap;background:var(--ink);color:#050505;font-weight:600;font-size:18px;padding:.72em 1.5em;transition:background .25s,transform .15s}#go:hover,#on:hover,#view:hover{background:#fff}#go:active,#on:active,#view:active{transform:translateY(1px)}
 #cap{position:fixed;left:var(--m);top:calc(var(--m) - .2em);font-size:clamp(20px,1.6vw,30px);line-height:1.2;letter-spacing:-.015em;text-shadow:0 0 14px rgba(5,5,5,.7)}#cap b{font-weight:600}#cap span{font-weight:400}
 /* the writing beside the door follows you in, then leaves */
-#line{white-space:pre-line;position:fixed;left:var(--m);top:calc(var(--m) + 1.35em);max-width:min(34ch,70vw);font-size:clamp(17px,1.25vw,23px);line-height:1.35;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px rgba(5,5,5,.7),0 0 16px #050505}
-.pale:not(.menu) :is(#cap,#line){color:#050505;text-shadow:none}
+#line{white-space:pre-line;position:fixed;left:var(--m);bottom:clamp(40px,9vh,110px);max-width:min(34ch,30vw);font-size:clamp(17px,1.25vw,23px);line-height:1.35;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px rgba(5,5,5,.7),0 0 16px #050505}
+#line b{font-weight:600;font-size:1.55em;letter-spacing:-.02em;line-height:1.15}
+/* a soft dark behind the words, for when they cross a bright reflection */
+#line::before,#help::before{content:"";position:absolute;inset:-1.6em -3em;z-index:-1;background:radial-gradient(closest-side,rgba(5,5,5,.78),rgba(5,5,5,.62) 55%,transparent)}
+.pale:not(.menu) :is(#cap,#line),.pale:not(.menu,.near) #help{color:#050505;text-shadow:none}.pale:not(.menu) #line::before,.pale:not(.menu) #help::before{display:none}
 kbd{display:inline-block;font:600 .82em/1 "Familjen Grotesk",sans-serif;min-width:1.75em;padding:.42em .5em;text-align:center;border:1px solid currentColor;margin-right:.3em}
 #help,#view{position:fixed;bottom:clamp(40px,9vh,110px);left:50%;translate:-50% 0}
 #help{width:max-content;max-width:min(46ch,88vw);text-align:center;font-size:clamp(17px,1.25vw,22px);line-height:1.35;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px rgba(5,5,5,.8),0 0 18px #050505}
@@ -48,7 +54,13 @@ kbd{display:inline-block;font:600 .82em/1 "Familjen Grotesk",sans-serif;min-widt
 .touch{display:none!important}@media (pointer:coarse){.mouse{display:none!important}.touch{display:inline!important}dl.touch{display:grid!important}nav button span{display:none}}
 #back,#more{position:fixed;right:var(--m);top:calc(var(--m) - .6em);background:#050505;color:var(--ink);padding:.5em .9em;font-weight:600}#back:hover{background:#262626}#back kbd{margin:0 0 0 .5em}.near #more,.menu #more{opacity:0;visibility:hidden}
 /* Esc: the room goes dim, the controls and the ten doors stay */
-#menu{position:fixed;inset:0;background:rgba(5,5,5,.72);padding:calc(var(--m)*2 + 1em) var(--m) 130px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2em;overflow:auto;pointer-events:none}.menu #menu{pointer-events:auto}.menu #cap,.menu nav{z-index:1}
+#menu,#walks{position:fixed;inset:0;background:rgba(5,5,5,.72);padding:calc(var(--m)*2 + 1em) var(--m) 130px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2em;overflow:auto;pointer-events:none}.menu #menu,.walks #walks{pointer-events:auto}.menu #cap,.menu nav{z-index:1}
+/* the guided walks: each shows the doorways it goes through */
+#walks{z-index:2;padding-bottom:var(--m);padding-top:var(--m);background:rgba(5,5,5,.86);gap:1.1em}#walks h2,#menu h2{font-size:clamp(28px,3vw,56px);font-weight:600;letter-spacing:-.03em;line-height:1}#walks>p{font-size:clamp(17px,1.25vw,22px)}#walks>.plain{margin-left:0}
+#list{display:grid;gap:.2em;margin:1.2em 0 .4em -14px}#list button{display:grid;grid-template-columns:max-content max-content 1fr;gap:clamp(16px,2vw,36px);align-items:center;text-align:left;padding:11px 14px;font-size:clamp(17px,1.25vw,22px);transition:background .25s}#list b{font-weight:600;font-size:clamp(21px,1.9vw,34px);letter-spacing:-.02em;min-width:15.5em;line-height:1.1}#list button:hover,#list button:focus-visible{background:#262626}
+.doors{display:flex;gap:4px;height:40px}.doors i{width:7px;background:var(--ink);box-shadow:0 0 0 1px rgba(242,242,242,.3)}.doors .off{background:none;box-shadow:0 0 0 1px rgba(242,242,242,.16)}
+#guide{position:fixed;right:var(--m);bottom:clamp(10px,1.6vh,18px);display:flex;align-items:center;gap:2px;background:#050505;padding-left:14px;z-index:1}#guide button{padding:.55em .8em;font-weight:600;font-size:16px;white-space:nowrap}#guide button:hover{background:#262626}#hold{min-width:4.6em}#marks{display:flex;align-items:flex-end;gap:3px;height:20px;margin-right:10px}#marks i{width:3px;height:8px;background:var(--ink);box-shadow:0 0 0 1px rgba(242,242,242,.25)}#marks .on{height:20px;width:5px}.guided :is(#help,#view,#more,#back){display:none!important}
+.row{display:flex;align-items:center}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:.85em 2em;align-items:center;font-size:clamp(17px,1.3vw,22px)}dt{font-weight:600}dd{margin:0}
 /* the menu is the hall itself: ten doorways in a row */
 nav{position:fixed;left:var(--m);bottom:max(var(--m),env(safe-area-inset-bottom));display:flex;gap:0;margin-left:-9px}
@@ -59,9 +71,13 @@ nav button:hover i,nav button[aria-current] i{transform:none}
 nav span{position:absolute;left:9px;bottom:100%;padding-bottom:9px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;color:#f2f2f2;text-shadow:0 0 12px rgba(5,5,5,.9)}
 nav button:hover span,nav button:focus-visible span,nav:not(:hover):not(:focus-within) button[aria-current] span{opacity:1}
 #fail{position:fixed;inset:auto var(--m) var(--m) auto;max-width:34ch;background:#050505;padding:1em 1.2em;z-index:2}
-@media (max-aspect-ratio:1/1) and (max-height:700px){.tale .st{font-size:15px;line-height:1.3}#now .tale{min-height:8.2em!important;margin-top:.7em!important}}
-@media (max-aspect-ratio:1/1){#intro{max-width:none;right:var(--m)}#now{left:0;width:auto;padding:104px var(--m) calc(var(--m) + 128px);background:linear-gradient(to top,rgba(5,5,5,.9) 45%,rgba(5,5,5,0))}#shot{flex-basis:36vh}#now .tale{min-height:10.4em;margin-top:1em}#see{margin-top:.2em}#intro p{display:none}#go{position:fixed;left:var(--m);right:var(--m);bottom:calc(var(--m) + 54px)}#index{left:calc(var(--m) - 2px);right:calc(var(--m) - 2px);height:48px}#index i{flex:1 1 0;width:auto!important;height:34px;padding:0 1.5px!important}#index i:nth-child(3n):not(:last-child){flex-grow:1.7;padding-right:6px!important}}
+@media (max-aspect-ratio:1/1){h1{font-size:min(20.5vw,13vh);line-height:.9;top:3.5vh}h1 span+span{text-align:left}h1 span:first-child{max-width:4.6em}
+#now{left:0;width:auto;height:60vh;padding:0 var(--m) calc(var(--m) + 128px);flex-direction:column;align-items:flex-start;gap:14px}#now::before{background:rgba(5,5,5,.9);mask-image:linear-gradient(transparent,#000 24%)}#line{bottom:25vh;max-width:min(34ch,70vw)}#shot{order:0;width:100%;height:auto;flex:1 1 0;min-height:0}#shot img{right:auto;left:0;max-width:100%;max-height:100%}#intro::before{display:none}#now .tale{flex:0 0 auto;min-height:11.2em}
+#intro{max-width:none;right:var(--m);bottom:calc(var(--m) + 54px);display:flex;gap:1.4em}#intro p{display:none}#go{flex:1}#intro .plain{margin:0}#index{left:calc(var(--m) - 2px);right:calc(var(--m) - 2px);height:48px}#index i{flex:1 1 0;width:auto!important;height:34px;padding:0 1.5px!important}#index i:nth-child(3n):not(:last-child){flex-grow:1.7;padding-right:6px!important}
+#list{width:calc(100% + 28px)}#list button{grid-template-columns:1fr;gap:4px;padding:9px 14px}#list b{min-width:0}#list .doors{height:16px}#walks{padding-top:var(--m);gap:.7em}
+#guide{left:0;right:0;bottom:0;padding:6px var(--m);flex-wrap:wrap;justify-content:space-between}#marks{width:100%;margin:0;height:16px}#marks i{flex:1;height:7px}#marks .on{flex:2;height:16px}}
+@media (max-aspect-ratio:1/1) and (max-height:700px){h1{font-size:min(16vw,12vh)}#now{height:69.5vh}.tale .st{font-size:15px;line-height:1.3}#now .tale{min-height:9.4em}}
+@media (max-height:520px) and (min-aspect-ratio:1/1){#now{height:52vh}.tale h2{font-size:18px}.tale p{font-size:14px;line-height:1.3}.tale .at{margin:.1em 0 .3em}#intro p{display:none}#intro{bottom:calc(var(--m) + 48px)}#go,.plain{font-size:16px;padding-top:.5em;padding-bottom:.5em}#index{height:40px}#index i{height:28px;width:8px;padding:0 1.5px}#index i:nth-child(3n):not(:last-child){width:14px;padding-right:7.5px}#walks{gap:.4em}#list{margin:.2em 0 0 -14px}#list button{padding:4px 14px}.doors{height:22px}}
 @media (max-width:640px){nav{right:var(--m);margin:0 -5px}nav button,nav .all{flex:1;width:auto;padding:0 5px;height:52px}nav span{left:5px}nav button:nth-last-child(-n+4) span{left:auto;right:5px}}
-@media (max-height:520px) and (min-aspect-ratio:1/1){#shot{flex-basis:40vh}#now .tale{min-height:0;margin-top:.6em}.tale h2{font-size:19px}.tale p{font-size:14px;line-height:1.3}.tale .at{margin:.1em 0 .4em}#see{margin-top:.2em;padding:.1em 0;font-size:15px}#intro p{display:none}h1{margin-bottom:.5em;font-size:30px}#index{height:44px}#index i{height:32px;width:9px;padding:0 1.5px}#index i:nth-child(3n):not(:last-child){width:16px;padding-right:8.5px}}
 @media (max-height:520px){#menu{padding-bottom:100px;gap:1em;justify-content:flex-start}dl{gap:.4em 1.6em;font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}

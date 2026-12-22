@@ -2,6 +2,7 @@
 top half     the ceiling of the hall: the figure the sun draws in the sky when it is marked at the same clock hour every day of a year, with a lit point
              for each day on which one of the thirty photographs was taken, inside a ring of 365 days and twelve months, and a line to each of the ten doors
 below        nine scenes, one for each wall between two doors: the sun crosses them from left to right while the people of the photographs go about their day
+beside them  the name of the exhibition, for the wall beside the inside of every door
 bottom       ten seals, one for each room, over the inside of its door
 Also writes build/lore.json: the days between the first and the last photograph of each room, scratched into the wall beside its door."""
 import numpy as np,json,os,datetime as dt
@@ -84,6 +85,13 @@ def seal(name):
         q=np.maximum(np.abs(X),np.abs(Y)); I=np.maximum(I,(q<26)*1.); I=np.maximum(I,line(q-36,4,1))
     return np.maximum(P,.9*I*sm(161,158,r))
 for i,nm in enumerate(ORDER): y0=2048+1152+(i//5)*409+4; O[y0:y0+409,(i%5)*409:(i%5)*409+409]=seal(nm)
+# ---- the name of the exhibition, 1024 x 225, beside the inside of every door
+from PIL import ImageDraw,ImageFont
+_t=Image.new('L',(1024,225)); _d=ImageDraw.Draw(_t); _f=ImageFont.truetype('docs/font/fg.woff',112)
+try: _f.set_variation_by_axes([600])
+except OSError: pass
+for _k,_s in enumerate(('Strangers in Front','of the Sun')): _d.text((1000,(98,204)[_k]),_s,fill=255,font=_f,anchor='rs')
+O[2968:3193,1024:2048]=np.asarray(_t,'f4')/255
 I=Image.fromarray((np.clip(O,0,1)*255+.5).astype('u1')).filter(ImageFilter.GaussianBlur(.6)); I.save('docs/data/lore.webp',quality=90,method=6); os.makedirs('test/shots',exist_ok=True); I.resize((1024,2048),Image.LANCZOS).save('test/shots/_lore.png')
 D=[]
 for q in ORDER: d=[dt.date.fromisoformat(ST[f'{q}{k}']['day']) for k in range(3)]; D.append((max(d)-min(d)).days)

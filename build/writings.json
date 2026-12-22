@@ -1,32 +1,36 @@
 [
  {
   "room": "mono",
-  "script": "Tamil",
-  "font": "ta",
-  "text": [
-   "யாதும் ஊரே",
-   "யாவரும் கேளிர்"
-  ],
-  "en": "Every place is our home town. Everyone is our kin.",
-  "from": "Kaniyan Pungundranar, Purananuru 192",
-  "age": "Tamil, about 2,000 years old"
- },
- {
-  "room": "red",
+  "element": "Air",
   "script": "Hebrew",
   "font": "he",
   "text": [
-   "דּוֹר הֹלֵךְ",
-   "וְדוֹר בָּא",
-   "וְהָאָרֶץ",
-   "לְעוֹלָם עֹמָדֶת"
+   "אָדָם",
+   "לַהֶבֶל דָּמָה",
+   "יָמָיו",
+   "כְּצֵל עוֹבֵר"
   ],
-  "en": "A generation goes, a generation comes, and the earth stands for ever.",
-  "from": "Ecclesiastes 1:4",
-  "age": "Hebrew, about 2,300 years old"
+  "en": "A person is like a breath. Their days are a passing shadow.",
+  "from": "Psalm 144:4",
+  "age": "Hebrew, over 2,000 years old"
+ },
+ {
+  "room": "red",
+  "element": "Fire",
+  "script": "Chinese",
+  "font": "zh",
+  "text": [
+   "指窮於為薪",
+   "火傳也",
+   "不知其盡也"
+  ],
+  "en": "The wood burns out. The fire passes on, and no one knows its end.",
+  "from": "Zhuangzi, chapter 3",
+  "age": "Chinese, about 2,300 years old"
  },
  {
   "room": "orange",
+  "element": "Sun",
   "script": "Devanagari",
   "font": "de",
   "text": [
@@ -39,19 +43,20 @@
  },
  {
   "room": "yellow",
-  "script": "Old Persian cuneiform",
-  "font": "op",
+  "element": "Earth",
+  "script": "Tamil",
+  "font": "ta",
   "text": [
-   "𐏃𐎹𐏐𐎡𐎶𐎶",
-   "𐎫𐎨𐎼𐎶𐏐",
-   "𐎠𐎤𐎢𐎴𐎢𐏁"
+   "யாதும் ஊரே",
+   "யாவரும் கேளிர்"
   ],
-  "en": "The one who built this palace.",
-  "from": "Darius, doorway at Persepolis",
-  "age": "Old Persian, about 2,500 years old"
+  "en": "Every place is our home town. Everyone is our kin.",
+  "from": "Kaniyan Pungundranar, Purananuru 192",
+  "age": "Tamil, about 2,000 years old"
  },
  {
   "room": "green",
+  "element": "Life",
   "script": "Greek",
   "font": "el",
   "text": [
@@ -66,19 +71,23 @@
  },
  {
   "room": "cyan",
-  "script": "Chinese",
+  "element": "Water",
+  "script": "Japanese",
   "font": "zh",
   "text": [
-   "鑿戶牖以為室",
-   "當其無",
-   "有室之用"
+   "世間乎",
+   "何物尓将譬",
+   "旦開",
+   "榜去師船之",
+   "跡無如"
   ],
-  "en": "Cut doors and windows to make a room. The room is useful because of what is not there.",
-  "from": "Dao De Jing 11",
-  "age": "Chinese, about 2,300 years old"
+  "en": "To what shall I compare this world? A boat rowed out at daybreak that leaves no trace.",
+  "from": "Sami Mansei, Man'yoshu 351",
+  "age": "Japanese, about 1,300 years old"
  },
  {
   "room": "blue",
+  "element": "Sky",
   "script": "Brahmi",
   "font": "br",
   "text": [
@@ -93,6 +102,7 @@
  },
  {
   "room": "pink",
+  "element": "Moon",
   "script": "Greek",
   "font": "el",
   "text": [
@@ -106,21 +116,22 @@
  },
  {
   "room": "white",
+  "element": "Ocean",
   "script": "Latin",
   "font": "la",
   "text": [
-   "PROVEHIMVR",
-   "PORTV",
-   "TERRAEQVE",
-   "VRBESQVE",
-   "RECEDVNT"
+   "CAELVM",
+   "VNDIQVE",
+   "ET VNDIQVE",
+   "PONTVS"
   ],
-  "en": "We sail out of the harbour, and the lands and cities draw back.",
-  "from": "Virgil, Aeneid 3.72",
+  "en": "Sky on every side, and on every side the sea.",
+  "from": "Virgil, Aeneid 3.193",
   "age": "Latin, about 2,000 years old"
  },
  {
   "room": "black",
+  "element": "Night",
   "script": "Devanagari",
   "font": "de",
   "text": [

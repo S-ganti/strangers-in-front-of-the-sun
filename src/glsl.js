@@ -17,7 +17,7 @@ vec3 photo(vec3 P, vec3 R, float rough){ if (uHas < .5) return vec3(0.); vec3 N 
 `
 export const SOLID_V = /* glsl */`attribute vec4 pos, nrm, lit; uniform vec3 uO; uniform float uS; varying vec3 vP, vN; varying vec4 vL; varying vec2 vM;
 void main(){ vP = pos.xyz*uS + uO; vN = nrm.xyz/127.; vM = vec2(nrm.w, pos.w/8000.); vL = lit; gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.); }`
-export const SOLID_F = COMMON + /* glsl */`varying vec3 vP, vN; varying vec4 vL; varying vec2 vM; uniform sampler2D uStone, uPave, uMirror, uLore; uniform vec4 uMark; uniform vec2 uDays; uniform vec2 uRes; uniform float uRip; uniform vec2 uTop;
+export const SOLID_F = COMMON + /* glsl */`varying vec3 vP, vN; varying vec4 vL; varying vec2 vM; uniform sampler2D uStone, uPave, uMirror, uLore; uniform vec4 uMark; uniform float uDays; uniform vec2 uRes; uniform float uRip; uniform vec2 uTop; uniform vec3 uLift;
 #ifdef FAR
 vec4 tri(sampler2D t, vec3 p, vec3 n, vec3 dx, vec3 dy){ return vec4(0., 0., 0., 0.711); }
 #else
@@ -29,6 +29,14 @@ vec3 cutout(vec2 q, vec2 S, float m){ vec2 g = vec2(m/S.x, 0.), h = vec2(0., m/S
 float ink(float d, float w, float m){ return clamp((w*.5 - abs(d))/m + .5, 0., 1.)*min(1., w/m); }      // a line w metres wide, seen with pixels m metres wide
 #ifdef HALL
 float ember = 0.;
+// The title is light, thrown from one place at eye height. From there it reads as if it were set on a page; from anywhere else it lies across wall, ring and dome.
+// Behind the words stands a sun, and letters in front of it are dark. rgb = the light, w = how much of the stone's own light the letters take away.
+uniform sampler2D uTitle; uniform mat4 uCast; uniform vec3 uCastE, uSunC; uniform vec4 uSunP, uBox; uniform vec2 uShow;
+vec4 thrown(vec3 P, vec3 n){ vec4 h = uCast*vec4(P, 1.); vec2 u = h.xy/h.w*.5 + .5, t = (u - uBox.xy)/uBox.zw, gx = dFdx(t), gy = dFdy(t); float s = length((u - uSunP.xy)*vec2(uSunP.w, 1.)) - uSunP.z, w = max(fwidth(s), 1e-4); vec3 d = P - uCastE;
+  if (uShow.x <= 0. || h.w < 1. || dot(n, d) > 0. || abs(u.x - .5) > .75 || abs(u.y - .5) > .75) return vec4(0.);
+  float k = (-24. - uCastE.z)/d.z; if (k > 0. && k < .965) { vec2 q = uCastE.xy + d.xy*k - vec2(0., 6.); float r = length(q), a = degrees(atan(q.y, q.x)); if (r > 21.2 && r < 26. && (a < 39.5 || a > 58.5)) return vec4(0.); }      // the ring stands in the way and keeps its shadow
+  float a = max(abs(t.x - .5), abs(t.y - .5)) < .5 ? textureGrad(uTitle, t, gx, gy).r : 0., o = clamp(.5 - s/w, 0., 1.), rim = exp(-abs(s)*70.)*uShow.y, f = uShow.x*mix(.62, 1., dot(n, -normalize(d)));
+  return vec4((uSunC*(o*(1. - a)*(.72 + .50*smoothstep(0., 1., -s/uSunP.z)) + .10*(1. - o)*exp(-max(s, 0.)*11.)) + vec3(.66, .655, .64)*(a*(1. - o*(1. - uShow.y)) + rim*(1. - a)))*f, uShow.x*mix(a*.5, mix(.78 + .20*uShow.y, 1., a), o)); }
 uniform sampler2D uFace, uRim, uWords; uniform mat4 uFall; uniform float uLit;
 const float PI = 3.14159265; const vec3 LFROM = vec3(-.62, .55, .56), LAMP = vec3(.050, .048, .045);   // one quiet lamp on the stone, from high on the left
 // The carved ring, unrolled: where on the strip this point lies, and which way the strip runs there. xyz = slope added to the normal, w = how much sky it sees.
@@ -49,13 +57,14 @@ vec4 above(vec3 p, vec3 dx, vec3 dy){ vec4 o = vec4(0.); float m = max(length(dx
   if (i > 8.5) { float a = atan(y, x)*32./(2.*PI); c = max(c, ink(r - .62, .05, m)); c = max(c, ink((fract(a) - .5)*2.*PI*r/32., .035, m)*step(1.0, r)*step(r, 1.26)); } else c = max(c, step(r, .72)*clamp((x - cos(PI*(i + .6)/8.8)*h)/m + .5, 0., 1.)*.9); o.x = c; } } } return o; }
 #endif
 #endif
-// Inside a room: its seal over the door, the days between its photographs scratched beside it, and lines in the ceiling that all run to the photograph.
+// Inside a room: its seal over the door, and the days between its photographs scratched beside it.
 #if defined(MARK) && !defined(HALL)
 vec3 marks(vec3 p, vec3 n, vec3 dx, vec3 dy, float worn){ float m = max(length(dx), length(dy)), near = 1. - smoothstep(34., 43., length(p - uEye)); if (near <= 0.) return vec3(0.); worn *= near;
   if (n.z < -.9 && p.z > -.08) { float u = -p.x, s = uMark.w; vec2 q = vec2(u, p.y - 20.9 - s*.5)/s; if (s > 0. && max(abs(q.x), abs(q.y)) < .495) { float i = uMark.x; return cutout(vec2((mod(i, 5.) + .5 + q.x)*409./2048., 1. - (3204. + (floor(i/5.) + .5 - q.y)*409.)/4096.), vec2(2048., 4096.)/409.*s, m)*vec3(mix(.55, 1., worn), 1., 1.)*near; }
-    float rows = ceil(uDays.x/50.), x = (u - 2.7)/.46, y = (1.15 + rows*.52 - p.y)/.52; if (x < 0. || x > 10. || y < 0. || y > rows) return vec3(0.); vec2 c = floor(vec2(x, y)), f = vec2(x, y) - c; float left = uDays.x - (c.y*10. + c.x)*5., o = 0.; vec4 j = texture2D(uNoise, c*vec2(.137, .071) + uMark.x*.031) - .5;
+    vec2 t = vec2((u + 8.6)/5.8, (p.y - 1.05)/1.274); if (max(abs(t.x - .5), abs(t.y - .5)) < .495) return cutout(vec2(.5 + t.x*.5, 1. - (3193. - t.y*225.)/4096.), vec2(2048., 4096.)/1024.*5.8, m)*vec3(mix(.7, 1., worn), 1., 1.)*near;      // the name of the exhibition
+    float rows = ceil(uDays/50.), x = (u - 2.7)/.46, y = (1.15 + rows*.52 - p.y)/.52; if (x < 0. || x > 10. || y < 0. || y > rows) return vec3(0.); vec2 c = floor(vec2(x, y)), f = vec2(x, y) - c; float left = uDays - (c.y*10. + c.x)*5., o = 0.; vec4 j = texture2D(uNoise, c*vec2(.137, .071) + uMark.x*.031) - .5;
     for (int i = 0; i < 4; i++) if (float(i) < left) { float l = .14 + .19*float(i) + j[i]*.10; o = max(o, ink((f.x - l - (f.y - .5)*j[(i + 1) & 3]*.22)*.46, .021, m)*step(.10 + .12*abs(j[(i + 2) & 3]), f.y)*step(f.y, .86 + .12*j[i])); } if (left > 4.5) o = max(o, ink((f.y - .74 + (f.x - .05)*(.62 + .5*j.x))*.44, .021, m)*step(.03, f.x)*step(f.x, .86)); return vec3(o*mix(.5, 1., worn)*near, 0., 0.); }
-  if (n.y < -.9 && uDays.y > .5 && p.y > uMark.z - .4) { vec2 v = vec2(p.x - uMark.y, p.z + uDays.y); float r = length(v), a = atan(v.x, v.y)/.0872665; return vec3(ink((fract(a) - .5)*.0872665*r, .07, m)*smoothstep(4., 9., r)*mix(.25, .85, worn)*near, 0., 0.); } return vec3(0.); }
+  return vec3(0.); }
 #endif
 void main(){
 #ifdef PLAIN
@@ -64,7 +73,14 @@ void main(){
 #ifdef SILL
   { float a = clamp(floor((atan(vP.x, -vP.z) + 1.5707963)/(.34906585) + .5), 0., 9.)*.34906585 - 1.5707963; if (dot(vP.xz, vec2(sin(a), -cos(a))) > SILL) discard; }   // the hall's water ends where a room's own floor begins
 #endif
-  vec3 n = normalize(vN), v = uEye - vP; float D = length(v); v /= D; int m = int(vM.x + .5); vec3 E = max(vL.rgb, 0.)*(1. - smoothstep(uTop.x, uTop.y, vP.y)*.985); float see = clamp(vL.a, 0., 1.), tone = vM.y; vec3 dx = dFdx(vP), dy = dFdy(vP);
+  vec3 n = normalize(vN), v = uEye - vP; float D = length(v); v /= D; int m = int(vM.x + .5); 
+#ifdef HALL
+  vec4 T = thrown(vP, dot(n, v) < 0. ? -n : n); T.rgb *= uDim; if (m == 5) { gl_FragColor = vec4(look(air(vL.rgb, vP))*(1. - T.w*.96) + T.rgb*.5, 1.); return; }      // the glass under the dome
+  float dusk = vP.y > 51.5 ? 0. : smoothstep(uTop.x, uTop.y, vP.y)*.985;
+#else
+  float dusk = smoothstep(uTop.x, uTop.y, vP.y)*.985 - uLift.z*smoothstep(uLift.x, uLift.y, vP.y);      // the eye opens a little when it looks up
+#endif
+  vec3 E = max(vL.rgb, 0.)*(1. - dusk); float see = clamp(vL.a, 0., 1.), tone = vM.y; vec3 dx = dFdx(vP), dy = dFdy(vP);
   vec3 key = vec3(0.); float big = texture2D(uNoise, vec2(vP.x + vP.z*.7, vP.y)*.021).r, run = texture2D(uNoise, vec2((vP.x + vP.z)*.33, vP.y*.016)).g, fine = texture2D(uNoise, vP.xz*.35 + vP.y*.21).b, rough = .7, alb, F0 = .04, bump = 1.; vec3 nb = n, c;
 #ifdef FLOOR
   float nv = max(dot(n, v), 0.); vec2 s = gl_FragCoord.xy/uRes;
@@ -81,14 +97,18 @@ void main(){
   if (m <= 6 && vP.y > 51.5) { vec4 k = above(vP, dx, dy); E += (vec3(.030, .029, .027)*k.x + vec3(.22, .13, .06)*k.w)/alb; }
 #endif
 #endif
-  gl_FragColor = vec4(look(air(E*alb, vP)), 1.); return;
+  gl_FragColor = vec4(look(air(E*alb, vP)), 1.);
+#ifdef HALL
+  gl_FragColor.rgb = gl_FragColor.rgb*(1. - T.w*.96) + T.rgb*mix(.80, 1.10, big);
+#endif
+  return;
 #endif
   vec4 t = vec4(0., 0., 0., .7); vec3 q = vP/3.6;
   if (m == 0) { t = tri(uStone, q, n, dx/3.6, dy/3.6); alb = .60*t.w*tone*mix(.55, 1.25, big)*(1. - .30*smoothstep(.42, .80, run)*(1. - abs(n.y))); rough = .62 - .22*smoothstep(.5, .7, run); nb = normalize(n + t.xyz*1.9);
 #ifdef HALL
     if (length(vP.xz) < 49. || vP.z > 0.) { vec4 k = words(vP, dx, dy); if (vP.z > 1.4 && vP.x < 0.) { vec2 o = vP.yz - vec2(5.5, 9.6); key = LAMP*.2*exp(-dot(o, o)*.022); } if (k.w > 0.) { vec3 along = normalize(vec3(n.z, 0., -n.x)); float worn = mix(1., smoothstep(.30, .60, big*.6 + fine*.4), .45*smoothstep(5.6, 9., vP.y)), cut = smoothstep(.12, .7, k.x)*worn; vec3 slope = along*k.y + vec3(0., k.z, 0.); nb = normalize(nb + slope*1.2); alb = mix(alb, 1.75, cut); rough = mix(rough, .8, cut); key += vec3(.0135, .0130, .0122)*cut*smoothstep(15., 5., vP.y); }
 #ifdef MARK
-      else if (vP.y > 15.4) { k = above(vP, dx, dy); float worn = mix(.45, 1., smoothstep(.25, .6, big*.6 + fine*.4)), cut = smoothstep(.06, .7, k.x)*worn; vec3 along = normalize(vec3(n.z, 0., -n.x)); nb = normalize(nb + (along*k.y + vec3(0., k.z, 0.))*1.2); bool roof = vP.y > 51.5; alb = mix(alb, 1.5, max(cut, k.w)); key += vec3(.0088, .0085, .0080)*cut*(roof ? 2.4 : 1.) + vec3(.150, .088, .040)*k.w; }
+      else if (vP.y > 15.4) { k = above(vP, dx, dy); float worn = mix(.45, 1., smoothstep(.25, .6, big*.6 + fine*.4)), cut = smoothstep(.06, .7, k.x)*worn; vec3 along = normalize(vec3(n.z, 0., -n.x)); nb = normalize(nb + (along*k.y + vec3(0., k.z, 0.))*1.2); bool roof = vP.y > 51.5; alb = mix(alb, 1.5, max(cut, k.w)); key += vec3(.0088, .0085, .0080)*cut*(roof ? 3.4 : 1.) + vec3(.150, .088, .040)*k.w; }
 #endif
     }
 #elif defined(MARK)
@@ -115,6 +135,9 @@ void main(){
   if (m > 6) key += vec3(.036, .0195, .0075)*ember*(.80 + .20*sin(uTime*.45 + vP.x*.12 + vP.y*.09));      // something inside the stone is still warm
 #endif
   c = (E*bump + key)*alb + photo(vP, reflect(-v, nb), rough)*F*see; gl_FragColor = vec4(look(air(c, vP)), 1.);
+#ifdef HALL
+  gl_FragColor.rgb = gl_FragColor.rgb*(1. - T.w*.96) + T.rgb*mix(.72, 1.12, big)*(m > 6 ? .22 + .95*t.w*mix(.4, 1., bump) : .22 + 1.15*t.w);
+#endif
 #endif
 }`
 export const PHOTO_V = /* glsl */`uniform vec3 uC, uR, uU; varying vec2 q; varying vec3 vP; void main(){ q = uv; vP = uC + uR*position.x*2. + uU*position.y*2.; gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.); }`

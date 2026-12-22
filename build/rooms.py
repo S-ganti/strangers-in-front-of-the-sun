@@ -3,6 +3,7 @@ python build/rooms.py [all|name ...] [rays=160]"""
 import numpy as np,json,sys,os,subprocess,gzip,time,struct
 from PIL import Image
 from kit import *
+import ceilings
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PH=json.load(open('build/photos.json')); ORDER=['mono','red','orange','yellow','green','cyan','blue','pink','white','black']
 R0,DW,DH,TH=48.,1.5,20.,1.5      # hall radius, half a doorway, its height, thickness of the wall
@@ -50,16 +51,16 @@ def mono():
         sv,sn,sf=(Z[f'src|{src}|{q}'] for q in 'VNF')
         for x,y,z,t,sx,sy,sz in a:
             c_,s_=np.cos(t),np.sin(t); q=sv*[sx,sy,sz]; q=np.c_[q[:,0]*c_-q[:,1]*s_+x,q[:,0]*s_+q[:,1]*c_+y,q[:,2]+z]; n=np.c_[sn[:,0]*c_-sn[:,1]*s_,sn[:,0]*s_+sn[:,1]*c_,sn[:,2]]; k.add(cv(q),f3(n),sf,CONCRETE if nm=='Column' else STEEL)
-    PW=34.7;Ph=PW/ratio('mono0');X=3.2;D=115.;y0=-1+up;ht=y0+Ph
+    ceilings.mono(k); PW=34.7;Ph=PW/ratio('mono0');X=3.2;D=115.;y0=-1+up;ht=y0+Ph
     k.grid((-40,0,D),(X-PW/2+40,0,0),(0,100,0),(0,0,-1),2,CONCRETE,.5);k.grid((X+PW/2,0,D),(40-X-PW/2,0,0),(0,100,0),(0,0,-1),2,CONCRETE,.5);k.grid((X-PW/2,ht,D),(PW,0,0),(0,100-ht,0),(0,0,-1),2,CONCRETE,.5)
     for sx in (-1,1): k.grid((sx*42,up,0),(0,0,D),(0,100,0),(-sx,0,0),4,CONCRETE,.4)
     k.door(-42,42,60,CONCRETE,.8,1.4); k.grid((-42,up,0),(84,0,0),(0,0,D+1),(0,1,0),.8,WATER)
     for i in range(16):                                    # the causeway
         for j in range(3): k.box(-2.2+j*1.47,-2.2+(j+1)*1.47-.02,-.3,0+k.r.uniform(-.004,.004),-1.5+i*2.4,-1.5+(i+1)*2.4-.02,PAVING,k.r.uniform(.85,1.1),cell=.5,bev=.02)
     h=hero('mono0',Ph,D,X,y0)
-    return dict(k=k,photos=[h]+stand(k,'mono',[(-9.6,31,5.4,.35,.42),(9.6,27,5.4,.35,.42)],base=-.6),W=42,H=70,D=D,mirror=up,ripple=1.,cards=cards,inside=lambda x,d:(abs(x-0)<15.2)&(d<112),fog=.0035,gain=2.6,contrast=1.25,mono=1)
+    return dict(lift=[60, 84, 0.8],k=k,photos=[h]+stand(k,'mono',[(-9.6,31,5.4,.35,.42),(9.6,27,5.4,.35,.42)],base=-.6),W=42,H=70,D=D,mirror=up,ripple=1.,cards=cards,inside=lambda x,d:(abs(x-0)<15.2)&(d<112),fog=.0035,gain=2.6,contrast=1.25,mono=1)
 def red():
-    k=Kit(11);W,H,D=18.,25.,58.; k.shell(W,H,D,CONCRETE,PAVING,.8)
+    k=Kit(11);W,H,D=18.,25.,58.; k.shell(W,H,D,CONCRETE,PAVING,.8,top=False); ceilings.red(k,W,H,D)
     for i,d in enumerate((9,15.5,22,29,36,43.5,50)):
         j=lambda s=.6:k.r.uniform(-s,s); xs=[-17.6,-11+j(1.5),-6.4+j(),-2.3,2.3,7+j(),12+j(1.5),17.6]; ys=[.75,7.2+(i%2)*.5,14.2+j(1.),21.+j(.5)]
         for x in xs: k.box(x-.17,x+.17,0,24.9,d-.28,d+.28,STEEL,1,cell=1.2,bev=.025)
@@ -80,19 +81,19 @@ def red():
                 x=a+.3
                 while x<b-.3:
                     q=k.r.uniform(.10,.25); H_=k.r.uniform(.7,1.45) if q<.18 else k.r.uniform(.45,.85); nk=q*(.32 if q<.18 else .8); turned(k,(x,y,d+k.r.uniform(-.08,.08)),[(0,0.001),(0,q*.96),(.03,q),(H_*.55,q),(H_*.70,(q+nk)/2),(H_*.78,nk),(H_*.95,nk),(H_*.96,nk*1.25),(H_,nk*1.25),(H_,.001)],STEEL,14); x+=q*2+k.r.uniform(.06,.5)
-    return dict(k=k,photos=[hero('red0',24,D)]+stand(k,'red',[(-8.2,14.6,5.1,1.5,.20),(8.2,14.6,7.6,1.3,.20)],ropes=20.8),W=W,H=H,D=D,mirror=0.,ripple=.35,fog=.010,gain=4.6,contrast=1.25)
+    return dict(lift=[24, 34, 1.6],k=k,photos=[hero('red0',24,D)]+stand(k,'red',[(-8.2,14.6,5.1,1.5,.20),(8.2,14.6,7.6,1.3,.20)],ropes=20.8),W=W,H=H,D=D,mirror=0.,ripple=.35,fog=.010,gain=4.6,contrast=1.25)
 def orange():
     k=Kit(5);W,H,D=30.,64.,88.; path=lambda d:3.4*np.sin(d*.075)*np.clip(d/14,0,1)
     def h(x,d): a=np.abs(x-path(d)); g=np.clip((a-1.2)/9,0,1)**1.5; return .03+np.clip(d/6,0,1)*np.maximum(-.02,g*(2.0+.5*noise(x*2,d*2,3))+.05*noise(x*9,d*9,4)*np.clip(a/2,.15,1))+np.clip((d-66)/18,0,1)**1.4*2.2
-    k.shell(W,H,D,CONCRETE,None,.45,2.2); k.surf(lambda a,b:np.stack([(a*2-1)*W,h((a*2-1)*W,b*D),b*D],-1),150,220,EARTH,1.,-1)
+    k.shell(W,H,D,CONCRETE,None,.45,2.2,top=False); ceilings.orange(k,W,H,D); k.surf(lambda a,b:np.stack([(a*2-1)*W,h((a*2-1)*W,b*D),b*D],-1),150,220,EARTH,1.,-1)
     r=k.r; n=70000; x=r.uniform(-W,W,n)*r.uniform(.08,1,n)**.9; d=r.uniform(1.5,D-1.5,n); a=np.abs(x-path(d)); ok=a>1.0+.25*noise(d*8,x*8,9); x,d,a=x[ok],d[ok],a[ok]; clump=np.clip(.75+.35*noise(x*7,d*7,12),.35,1.4)
     ht=(1.0+1.7*np.clip((a-.8)/5,0,1))*r.uniform(.65,1.25,len(x))*clump; blades=np.c_[x,h(x,d)-.05,-d,ht,r.uniform(0,6.283,len(x)),r.uniform(.05,.5,len(x))]
     gx,gd=-17.5,50.; tree(k,np.array([gx,float(h(np.array([gx]),np.array([gd]))[0])-.3,gd]),np.array([.10,1,0]),6.6,.50,8,STEEL)
     sides=[(-12.5,25,9.,.5,.42),(13.,29,6.6,.9,.42)]; far=lambda x,d:np.all([((x-a)**2+(d-b+1.2)**2)>(5 if q else 3.5)**2 for q,(a,b,*_) in enumerate(sides)],0); ok=far(blades[:,0],-blades[:,2]); blades=blades[ok|(k.r.random(len(blades))<.10)]
-    return dict(k=k,photos=[hero('orange0',57,D,0,-1.5)]+stand(k,'orange',sides,ground=h,base=-.5),W=W,H=H,D=D,mirror=None,blades=blades,fog=.009,gain=2.4,contrast=1.15,top=[16,58],inside=lambda x,d:np.abs(x-path(d))<7)
+    return dict(lift=[60, 75, 1.2],k=k,photos=[hero('orange0',57,D,0,-1.5)]+stand(k,'orange',sides,ground=h,base=-.5),W=W,H=H,D=D,mirror=None,blades=blades,fog=.009,gain=2.4,contrast=1.15,top=[16,110],inside=lambda x,d:np.abs(x-path(d))<7)
 def yellow():
-    k=Kit(3);W,H,D=27.,40.,64.; k.shell(W,H,D,CONCRETE,PAVING,.7)
-    ds=np.arange(7,58,7.2)
+    k=Kit(3);W,H,D=27.,40.,64.; k.shell(W,H,D,CONCRETE,PAVING,.7,top=False)
+    ds=np.arange(7,58,7.2); ceilings.yellow(k,W,H,D,ds)
     for sx in (-1,1):
         for x in (12.6,19.4):
             for d in ds:
@@ -116,28 +117,28 @@ def yellow():
     for a in (-.5,-.2,.2,.5): k.tube((c[0]+a,c[1]-.7,c[2]),(c[0]+a*.5,11.2,c[2]),.028,STEEL,5,4)
     k.box(c[0]-.42,c[0]+.42,10.1,11.3,c[2]-.2,c[2]+.2,STEEL,1,cell=.5,bev=.08); k.tube((c[0],10.2,c[2]),(c[0],9.3,c[2]),.07,STEEL,8,1)
     for i in range(9): a0,a1=np.pi*(.5+1.5*i/9),np.pi*(.5+1.5*(i+1)/9); k.tube((c[0]+.32*np.cos(a0),9.0+.32*np.sin(a0),c[2]),(c[0]+.32*np.cos(a1),9.0+.32*np.sin(a1),c[2]),.075,STEEL,8,1)
-    return dict(k=k,photos=[hero('yellow0',32,D)]+stand(k,'yellow',[(-8.8,20,3.5,1.7,.42),(8.8,17,4.2,1.6,.42)],ropes=39.9),W=W,H=H,D=D,mirror=0.,ripple=.35,fog=.009,gain=2.2,contrast=1.2)
+    return dict(lift=[30, 42, 0.7],k=k,photos=[hero('yellow0',32,D)]+stand(k,'yellow',[(-8.8,20,3.5,1.7,.42),(8.8,17,4.2,1.6,.42)],ropes=39.9),W=W,H=H,D=D,mirror=0.,ripple=.35,fog=.009,gain=2.2,contrast=1.2)
 def green():
-    k=Kit(4);W,H,D=26.,40.,66.; k.shell(W,H,D,CONCRETE,WATER,.35); cy=15.
+    k=Kit(4);W,H,D=26.,40.,66.; k.shell(W,H,D,CONCRETE,WATER,.35); cy=15.; ceilings.green(k)
     for i in range(10):
         d=5.5+i*5.9
         for j in range(26):
             a=2*np.pi*j/26+i*.085
-            if np.sin(a)<-.80: continue
+            if np.sin(a)<-.80 or i<3 and np.sin(a)>.62: continue
             R=rot('d',a)@rot('y',.0); L=11.5+1.8*np.sin(a*3+i*.8); k.box(8.6,8.6+L,cy-.11,cy+.11,d-2.35,d+2.35,PLASTER,.8,cell=1.1,bev=.05,R=R,c=(0,cy,d))
     pads=[]
     for _ in range(900):                                    # leaves lying on the water
         x,d,q=k.r.uniform(-13,13),k.r.uniform(3,D-6),k.r.uniform(.28,1.15)
         if abs(x)<1.7+q or any((x-a)**2+(d-b)**2<(q+c+.12)**2 for a,b,c in pads) or np.sin(x*.5+d*.21)+np.sin(d*.33-x*.2)<.35: continue
         pads.append((x,d,q)); a0=k.r.uniform(0,6.28); a=np.linspace(a0+.16,a0+6.12,25); e=np.array([0.02,.55,.93,1.]); Y=np.array([.012,.018,.03,.075]); V=np.stack([np.stack([x+q*r_*np.cos(a),np.full_like(a,y),d+q*r_*np.sin(a)],-1) for r_,y in zip(e,Y)]); k.add(V,np.tile([0,1,0],(100,1)),k.quads(3,24),PLASTER,.55)
-    return dict(k=k,photos=[hero('green0',35,D,0,-1.)]+stand(k,'green',[(-6.5,14.35,3.5,.6,.34),(6.4,14.35,4.1,.3,.34)],base=-.3),W=W,H=H,D=D,mirror=0.,ripple=.5,fog=.008,gain=3.4,contrast=1.2)
+    return dict(lift=[27, 33, 15.],k=k,photos=[hero('green0',35,D,0,-1.)]+stand(k,'green',[(-6.5,14.35,3.5,.6,.34),(6.4,14.35,4.1,.3,.34)],base=-.3),W=W,H=H,D=D,mirror=0.,ripple=.5,fog=.008,gain=3.4,contrast=1.2)
 def cyan():
     k=Kit(6);D=68.;n=7;L=D/n;W=28.;H=54.; a=lambda q:13.4+q*2.15;t=lambda q:39.6+q*2.1
     k.grid((-W,0,0),(2*W,0,0),(0,0,D),(0,1,0),.8,WATER)
     for q in range(n):
-        d1=D-q*L;d0=d1-L;w,h=a(q),t(q); k.grid((-w,0,d0),(0,0,L),(0,h,0),(1,0,0),.9,PLASTER,.9);k.grid((w,0,d0),(0,0,L),(0,h,0),(-1,0,0),.9,PLASTER,.9);k.grid((-w,h,d0),(2*w,0,0),(0,0,L),(0,-1,0),.9,PLASTER,.9)
-        if q<n-1: W2,h2=a(q+1),t(q+1); k.grid((-W2,0,d0),(W2-w,0,0),(0,h2,0),(0,0,-1),.7,PLASTER,.9);k.grid((w,0,d0),(W2-w,0,0),(0,h2,0),(0,0,-1),.7,PLASTER,.9);k.grid((-w,h,d0),(2*w,0,0),(0,h2-h,0),(0,0,-1),.7,PLASTER,.9)
-    k.door(-a(n-1),a(n-1),t(n-1),PLASTER,.9); k.grid((-14,0,D),(28,0,0),(0,41,0),(0,0,-1),2,PLASTER,.5)
+        d1=D-q*L;d0=d1-L;w,h=a(q),t(q); k.grid((-w,0,d0),(0,0,L),(0,h,0),(1,0,0),.9,PLASTER,.9);k.grid((w,0,d0),(0,0,L),(0,h,0),(-1,0,0),.9,PLASTER,.9)
+        if q<n-1: W2,h2=a(q+1),t(q+1); k.grid((-W2,0,d0),(W2-w,0,0),(0,h,0),(0,0,-1),.7,PLASTER,.9);k.grid((w,0,d0),(W2-w,0,0),(0,h,0),(0,0,-1),.7,PLASTER,.9)
+    peak=ceilings.cyan(k,n,D,L,a,t); k.door(-a(n-1),a(n-1),peak,PLASTER,.9); k.grid((-14,0,D),(28,0,0),(0,54,0),(0,0,-1),2,PLASTER,.5)
     x1,y,d=a(3)+.1,9.6,30.                                   # a diving board, and nobody on it
     k.box(7.,x1,y,y+.32,d-.55,d+.55,PLASTER,1.05,cell=.6,bev=.04); k.box(x1-3.4,x1,y-.7,y-.002,d-.9,d+.9,PLASTER,.95,cell=.6,bev=.05)
     for s_ in (-1,1):
@@ -161,11 +162,11 @@ def pink():
             d=a*D;e=1e-3;x0=c(d)+s_*w(d);dx=((c(d+e)+s_*w(d+e))-(c(d-e)+s_*w(d-e)))/(2*e);nx,nd=-s_/np.sqrt(1+dx*dx),s_*dx/np.sqrt(1+dx*dx); sl=d*1.12; y=b*H
             p=.62*np.sin(sl*2.05+.5*np.sin(y*.16+d*.2))+.28*np.sin(sl*4.6+1.3+.35*np.sin(y*.21))+.55*np.sin(sl*.42+s_); p=p*(1-.25*np.exp(-y/3)); return np.stack([x0+nx*p,y-.03,d+nd*p*np.clip(a*20,0,1)*np.clip((1-a)*20,0,1)],-1)
         k.surf(f,430,34,CLOTH,1.,1 if s_<0 else -1)
-    k.grid((-W,H,0),(2*W+8,0,0),(0,0,D),(0,-1,0),2.5,CONCRETE,.3); k.grid((-W,0,D),(2*W,0,0),(0,H,0),(0,0,-1),2,CONCRETE,.4); k.door(-W,W,H,CONCRETE,.8)
+    ceilings.pink(k,-W,W+8,D,H,9.0,46.); k.grid((-W,0,D),(2*W,0,0),(0,H,0),(0,0,-1),2,CONCRETE,.4); k.door(-W,W,H,CONCRETE,.8)
     q=3.3; cx,cy,cd=20.2,q-.55,55.; k.surf(lambda a,b:np.stack([cx+q*np.sin(b*np.pi)*np.cos(a*2*np.pi),cy-q*np.cos(b*np.pi),cd+q*np.sin(b*np.pi)*np.sin(a*2*np.pi)],-1),64,40,PLASTER,2.2,-1)       # the moon came down
-    return dict(k=k,photos=[hero('pink0',26.6,D)]+stand(k,'pink',[(-5.0,11.5,4.6,1.2,.55),(14.2,20,5.,1.3,.50)],ropes=31.9),W=W,H=H,D=D,mirror=0.,ripple=.25,fog=.007,gain=10.,contrast=1.3,sat=1.75,top=[15,30],inside=lambda x,d:(x>L(d)+1.8)&(x<R(d)-1.8))
+    return dict(k=k,photos=[hero('pink0',26.6,D)]+stand(k,'pink',[(-5.0,11.5,4.6,1.2,.55),(14.2,20,5.,1.3,.50)],ropes=31.9),W=W,H=H,D=D,mirror=0.,ripple=.25,fog=.007,gain=10.,contrast=1.3,sat=1.75,top=[15,75],inside=lambda x,d:(x>L(d)+1.8)&(x<R(d)-1.8))
 def white():
-    k=Kit(10);W,H,D=40.,46.,84.; k.shell(W,H,D,PLASTER,None,1.05,2.2)
+    k=Kit(10);W,H,D=40.,46.,84.; k.shell(W,H,D,PLASTER,None,1.05,2.2,top=False); ceilings.white(k,W,H,D)
     def h(x,d): e=np.clip((d-1)/7,0,1)*np.clip((D-d)/6,0,1); q=d+3.2*np.sin(x*.075+.6)+1.1*np.sin(x*.19+d*.05); return .02+e*np.maximum(0,.24*(.5+.5*np.cos(q*1.24))**1.7+.5*np.sin(d*.09+x*.05)*np.clip((np.abs(x)-3)/20,0,1)+.04*np.sin(x*.31+q*.2))
     k.surf(lambda a,b:np.stack([(a*2-1)*W,h((a*2-1)*W,b*D),b*D],-1),150,420,PLASTER,1.1,-1)
     def hull(side):                                          # the boat from the photograph, left behind
@@ -178,14 +179,14 @@ def white():
     for t in (.24,.42,.60,.78): a,b=hull(-1)(np.array(t),np.array(.86)),hull(1)(np.array(t),np.array(.86)); k.tube(a,b,.07,EARTH,6,1)
     return dict(k=k,photos=[hero('white0',36,D)]+stand(k,'white',[(-14.5,29,10.,.35,.40),(14.4,24,7.4,.5,.42)],PLASTER,base=-.4,ground=h),W=W,H=H,D=D,inside=lambda x,d:((x+8.6)*np.cos(.62)-(d-14.5)*np.sin(.62))**2/2.+((x+8.6)*np.sin(.62)+(d-14.5)*np.cos(.62))**2/18.>1,mirror=None,fog=.008,gain=2.7,contrast=1.1)
 def black():
-    k=Kit(14);W,H,D=32.,36.,74.; k.shell(W,H,D,CONCRETE,WATER,.16); pts=[]
+    k=Kit(14);W,H,D=32.,36.,74.; k.shell(W,H,D,CONCRETE,WATER,.16,top=False); ceilings.black(k,W,H,D); pts=[]
     for _ in range(6000):
         x,d=k.r.uniform(-W+3,W-3),k.r.uniform(7,D-7)
         if abs(x)<3.0+d*.17 or (d<25 and abs(x)<17) or any((x-a)**2+((d-b)*.8)**2<20 for a,b in pts): continue
         pts.append((x,d))
         w,t,h=k.r.uniform(.9,1.9),k.r.uniform(.22,.42),k.r.uniform(7,20); k.box(x-w,x+w,-.05,h,d-t,d+t,STEEL,1,cell=.9,bev=.05,R=rot('y',np.arctan2(x,D-d)*.8+k.r.uniform(-.5,.5)))
     for s_,y,v in ((-1,13.15,-.44),(1,13.82,.44)): k.tube((s_*13.9,y,D-.35),(s_*W,y+v,D-10.5),.105,PLASTER,12,3.6)       # the bright rail runs out of the photograph and on into the dark
-    return dict(k=k,photos=[hero('black0',28,D,0,-.6)]+stand(k,'black',[(-9.6,20,5.2,.35,.42),(9.8,17.5,5.2,.35,.42)],base=-.3),W=W,H=H,D=D,mirror=0.,ripple=.3,fog=.004,top=[10,33],gain=13.,contrast=1.2,mono=1)
+    return dict(lift=[30, 40, 3.0],k=k,photos=[hero('black0',28,D,0,-.6)]+stand(k,'black',[(-9.6,20,5.2,.35,.42),(9.8,17.5,5.2,.35,.42)],base=-.3),W=W,H=H,D=D,mirror=0.,ripple=.3,fog=.004,top=[10,70],gain=13.,contrast=1.2,mono=1)
 # The Ring: it stands in the water between the doors, and one part of it has fallen.
 RC,RI,RO,RT=np.array([0,6.,24.]),21.2,26.,1.6      # centre (d = distance beyond the middle of the hall), inner and outer radius, half its thickness
 GAP=(39.,59.)                                      # degrees: here a whole wheel has broken out
@@ -219,7 +220,7 @@ def hall():
         t=th(i);f=np.array([np.sin(t),0,np.cos(t)]);r=np.array([np.cos(t),0,-np.sin(t)]);o=f*np.cos(dh)*R0
         for s_ in (-1,1): k.grid(o+r*s_*DW,f*TH,(0,DH,0),-r*s_,.5,CONCRETE,1.1)
         k.grid(o-r*DW+[0,DH,0],r*2*DW,f*TH,(0,-1,0),.5,CONCRETE,1.1); k.grid(o-r*DW+[0,DH,0],r*2*DW,(0,H-DH,0),-f,1.,CONCRETE,1.1)
-    k.grid((-R0-4,H,-56),(2*R0+8,0,0),(0,0,56+R0+4),(0,-1,0),3,CONCRETE,.9)
+    ceilings.hall(k,R0,H)
     # the two straight sides and the wall behind
     for s_ in (-1,1): k.grid((s_*R0,0,-56),(0,0,56-DW),(0,H,0),(-s_,0,0),1.6,CONCRETE,.9)
     k.grid((-R0,0,-56),(2*R0,0,0),(0,H,0),(0,0,1),2,CONCRETE,.9); k.grid((-R0-4,0,-56),(2*R0+8,0,0),(0,0,56+R0+4),(0,1,0),.8,WATER)
@@ -243,6 +244,8 @@ def bake(name,rays):
             g=np.array(J['doorlight']); n=len(g)                                       # and the glow of the room itself, measured at its doorway
             y=(np.arange(n)+.5)*DH/n; q=np.c_[np.zeros(n),y,np.full(n,-TH-.3)]@Q.T+o; L.append(np.c_[q,np.tile(np.array([0,0,1.])@Q.T,(n,1)),g*2.2,np.full(n,2*DW*DH/n)].astype('f4')); s=[a for a in L[-2:] if abs(np.arctan2(a[:,0].mean(),-a[:,2].mean())-a_)<.15]; pw=sum((a[:,6:9].max(1)*a[:,9]).sum() for a in s)
             for a in s: a[:,6:9]*=(400./pw)**.6*(.35 if r=='black' else 1)        # doors differ less in strength than their photographs do
+        g=np.array([np.array(json.load(open(f'build/{r}.json'))['doorlight']).mean(0) for r in ORDER]); g=g/g.max(1,keepdims=True)*np.array([.75,1,1,1,.8,.9,1,1,.8,.35])[:,None]*.075; ang=np.arange(40)*np.pi/20; pp=np.c_[45.*np.sin(ang),np.full(40,55.5),-45.*np.cos(ang)]
+        i,col=ceilings.glass(P,M,g); pane=(i,col); j=ceilings.glass(pp,np.full(40,ceilings.PANE),g)[1]; L.append(np.c_[pp,unit(-pp*[1,0,1]),j*2.4,np.full(40,18.)].astype('f4'))
         L=np.concatenate(L)
     else: L=np.concatenate([lamps(p,16 if i==0 else 6) for i,p in enumerate(w['photos'])])
     box=np.array([-w['W'],w['mirror'] or 0,-w['D'],w['W'],min(w['H'],60),back],'f4'); cell=.25; wx,wz=int(2*w['W']/cell),int((w['D']+back)/cell); wb=np.array([-w['W'],-w['D'],w['W'],back,-1.,5.],'f4')
@@ -251,13 +254,14 @@ def bake(name,rays):
     msg=subprocess.run([os.path.abspath('build/light.exe'),tmp+'.in',tmp+'.out',str(rays)],capture_output=True,text=True); 
     if msg.returncode: raise SystemExit(name+' light failed '+msg.stderr)
     b=np.fromfile(tmp+'.out','f4'); n=len(P); C=b[:n*3].reshape(-1,3); see=b[n*3:n*4]; ng=G[0]*G[1]*G[2]; A=b[n*4:n*4+ng*3].reshape(-1,3); g=b[n*4+ng*3:].reshape(wz,wx); os.remove(tmp+'.in'); os.remove(tmp+'.out')
+    if name=='hall': C[pane[0]]=pane[1]; yy=np.linspace(box[1],box[4],G[1]); A=(A.reshape(G[2],G[1],G[0],3)*(1-.88*np.clip((yy-26)/18,0,1))[None,:,None,None]).reshape(-1,3).astype('f4')      # no haze under the dome: its ribs stay clear
     x=np.linspace(-w['W'],w['W'],wx,endpoint=False)+cell/2; d=-(np.linspace(-w['D'],back,wz,endpoint=False)+cell/2); X,Dd=np.meshgrid(x,d)
     if 'inside' in w: g=np.where(w['inside'](X,Dd),g,-99)
     lo=np.minimum(P.min(0),box[:3]);hi=P.max(0);sc=(hi-lo).max()/65534; q=np.zeros((n,4),'i2'); q[:,:3]=np.round((P-lo)/sc)-32767; q[:,3]=np.clip(T*8000,0,32000); nn=np.zeros((n,4),'i1'); nn[:,:3]=np.round(N*127); nn[:,3]=M; li=np.c_[C,see].astype('f2')
     parts=dict(pos=q,nrm=nn,lit=li,idx=F.astype('u4'),air=np.c_[A,np.ones(ng)].astype('f2'),walk=np.clip(np.where(g<-50,-32000,g*1000),-32000,32000).astype('i2'))
     if 'blades' in w: parts['blades']=w['blades'].astype('f4')
     if 'cards' in w: c=np.array(w['cards'],'f4'); c[:,2]*=-1; parts['cards']=c
-    head=dict(name=name,photos=w['photos'],lo=(lo+32767*sc).tolist(),sc=float(sc),box=box.tolist(),grid=G,walk=[wx,wz,cell,-w['W'],-w['D']],W=w['W'],H=w['H'],D=w['D'],arrays={}); [head.__setitem__(a,w.get(a)) for a in ('mirror','ripple','fog','gain','contrast','mono','sat','top','fall')]
+    head=dict(name=name,photos=w['photos'],lo=(lo+32767*sc).tolist(),sc=float(sc),box=box.tolist(),grid=G,walk=[wx,wz,cell,-w['W'],-w['D']],W=w['W'],H=w['H'],D=w['D'],arrays={}); [head.__setitem__(a,w.get(a)) for a in ('mirror','ripple','fog','gain','contrast','mono','sat','top','lift','fall')]
     at=0;blob=b''
     for a,v in parts.items():
         raw=v.tobytes(); raw+=b'\0'*(-len(raw)%4); head['arrays'][a]=[at,v.size,{'i2':'Int16','i1':'Int8','f2':'Uint16','u4':'Uint32','f4':'Float32'}[v.dtype.str[1:]]]; blob+=raw; at+=len(raw)

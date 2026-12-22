@@ -13,21 +13,20 @@
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="photo/orange0-far.jpg" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=world4">
+<link rel="stylesheet" href="style.css?v=world5">
 <link rel="preload" href="font/fg.woff" as="font" type="font/woff" crossorigin>
 </head>
 <body class="title">
 <canvas id="c" tabindex="0" aria-label="A dark hall with ten doorways. Move the mouse to look, walk with W A S D."></canvas>
 <div id="veil"></div>
+<h1><span>Strangers in Front</span> <span>of the Sun</span></h1>
 <header id="intro">
-<h1>Strangers in Front of the Sun</h1>
 <p>Thirty photographs in ten rooms. Each room is one colour, and its photograph is the only light.</p>
-<button id="go">Walk in</button>
+<button id="go">Walk in</button><button id="lead" class="plain">Guided walk</button>
 </header>
 <section id="now" aria-label="The photographs">
 <button id="shot"><img alt="" draggable="false"><img alt="" draggable="false"></button>
 <div class="tale"><h2></h2><p class="at"></p><p class="st"></p></div>
-<button id="see">Go to this photograph</button>
 </section>
 <div id="index" role="slider" tabindex="0" aria-label="Choose a photograph" aria-valuemin="1" aria-valuemax="30"></div>
 <p id="cap"><b id="room"></b> <span id="when"></span></p>
@@ -38,13 +37,21 @@
 <button id="back">Step back <kbd class="mouse">Esc</kbd></button>
 <button id="more" class="touch">Menu</button>
 <section id="menu" aria-label="Menu">
+<h2>Strangers in Front of the Sun</h2>
 <dl class="mouse"><dt>Mouse</dt><dd>Look around</dd><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk, or use the arrow keys</dd><dt><kbd>Shift</kbd></dt><dd>Walk faster</dd><dt><kbd>E</kbd></dt><dd>View a photograph, once you are close to it</dd><dt><kbd>Esc</kbd></dt><dd>Step back, or open this menu</dd></dl>
 <dl class="touch"><dt>Drag</dt><dd>Look around</dd><dt>Tap</dt><dd>Walk there</dd><dt>View</dt><dd>Appears when you are close to a photograph</dd></dl>
-<button id="on">Keep walking</button>
+<p class="row"><button id="on">Keep walking</button><button id="lead2" class="plain">Guided walk</button></p>
 </section>
+<section id="walks" role="dialog" aria-label="Guided walks">
+<h2>Guided walk</h2>
+<p>Choose one and you are carried through. Pause or take over whenever you like.</p>
+<div id="list"></div>
+<button id="shut" class="plain">Close</button>
+</section>
+<section id="guide" aria-label="Guided walk"><div id="marks" aria-hidden="true"></div><button id="prev">Previous</button><button id="hold">Pause</button><button id="next">Next</button><button id="stop">End walk</button></section>
 <nav aria-label="Rooms"></nav>
 <div id="ring" aria-hidden="true"></div>
 <p id="fail" hidden>This needs a browser with 3D graphics (WebGL 2) switched on. Reload to try again.</p>
-<script type="module" src="app.js?v=world4"></script>
+<script type="module" src="app.js?v=world5"></script>
 </body>
 </html>

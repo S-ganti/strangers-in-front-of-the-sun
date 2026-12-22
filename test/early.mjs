@@ -1,7 +1,7 @@
 // Pressing "Walk in", or a photograph, before the hall has loaded: the title is there at once and the press is kept.
 import { start } from './serve.mjs'
 let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x) }
-for (const [w, h, b, want] of [[1600, 900, '#go', 'walk'], [1600, 900, '#see', 'photo'], [390, 844, '#go', 'walk']]) {
+for (const [w, h, b, want] of [[1600, 900, '#go', 'walk'], [1600, 900, '#shot', 'photo'], [390, 844, '#go', 'walk']]) {
   const s = await start({ w, h }), p = s.page; await p.goto(s.base + '?idle=off', { waitUntil: 'commit' }); await p.waitForSelector(b, { state: 'visible' }); await p.waitForTimeout(350)
   const before = await p.evaluate(b => ({ ready: document.body.classList.contains('ready'), t: Math.round(performance.now()), o: +getComputedStyle(document.querySelector('#intro')).opacity, text: document.querySelector('#now').innerText.trim().slice(0, 40), b: document.querySelector(b).innerText }), b)
   if (w > 400 && b === '#go') await p.screenshot({ path: 'test/shots/early.jpg', type: 'jpeg', quality: 85 })
